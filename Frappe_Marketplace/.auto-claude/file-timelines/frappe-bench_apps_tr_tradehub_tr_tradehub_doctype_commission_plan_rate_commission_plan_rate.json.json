@@ -1,0 +1,28 @@
+{
+  "file_path": "frappe-bench/apps/tr_tradehub/tr_tradehub/doctype/commission_plan_rate/commission_plan_rate.json",
+  "main_branch_history": [],
+  "task_views": {
+    "001-frappe-ile-marketplace-geli-tir": {
+      "task_id": "001-frappe-ile-marketplace-geli-tir",
+      "branch_point": {
+        "commit_hash": "7cf2fafa1c7854547ad0cb747584430b4ddbcf52",
+        "content": "",
+        "timestamp": "2026-01-09T14:16:31.729633"
+      },
+      "worktree_state": {
+        "content": "{\n  \"actions\": [],\n  \"allow_rename\": 0,\n  \"creation\": \"2024-01-01 00:00:00.000000\",\n  \"doctype\": \"DocType\",\n  \"editable_grid\": 1,\n  \"engine\": \"InnoDB\",\n  \"field_order\": [\n    \"category\",\n    \"commission_rate\",\n    \"minimum_commission\",\n    \"maximum_commission\",\n    \"column_break_rate\",\n    \"fixed_amount\",\n    \"effective_from\",\n    \"effective_until\",\n    \"notes\"\n  ],\n  \"fields\": [\n    {\n      \"fieldname\": \"category\",\n      \"fieldtype\": \"Link\",\n      \"in_list_view\": 1,\n      \"label\": \"Category\",\n      \"options\": \"Category\",\n      \"reqd\": 1,\n      \"description\": \"Product category for this rate\"\n    },\n    {\n      \"fieldname\": \"commission_rate\",\n      \"fieldtype\": \"Percent\",\n      \"in_list_view\": 1,\n      \"label\": \"Commission Rate (%)\",\n      \"reqd\": 1,\n      \"description\": \"Commission rate for this category\"\n    },\n    {\n      \"default\": \"0\",\n      \"fieldname\": \"minimum_commission\",\n      \"fieldtype\": \"Currency\",\n      \"in_list_view\": 1,\n      \"label\": \"Min Commission\",\n      \"description\": \"Minimum commission for this category\"\n    },\n    {\n      \"default\": \"0\",\n      \"fieldname\": \"maximum_commission\",\n      \"fieldtype\": \"Currency\",\n      \"label\": \"Max Commission\",\n      \"description\": \"Maximum commission for this category (0 = no limit)\"\n    },\n    {\n      \"fieldname\": \"column_break_rate\",\n      \"fieldtype\": \"Column Break\"\n    },\n    {\n      \"default\": \"0\",\n      \"fieldname\": \"fixed_amount\",\n      \"fieldtype\": \"Currency\",\n      \"label\": \"Fixed Amount\",\n      \"description\": \"Fixed amount added to percentage commission\"\n    },\n    {\n      \"fieldname\": \"effective_from\",\n      \"fieldtype\": \"Date\",\n      \"label\": \"Effective From\",\n      \"description\": \"Date from which this rate is effective\"\n    },\n    {\n      \"fieldname\": \"effective_until\",\n      \"fieldtype\": \"Date\",\n      \"label\": \"Effective Until\",\n      \"description\": \"Date until which this rate is effective\"\n    },\n    {\n      \"fieldname\": \"notes\",\n      \"fieldtype\": \"Small Text\",\n      \"label\": \"Notes\",\n      \"description\": \"Additional notes about this category rate\"\n    }\n  ],\n  \"index_web_pages_for_search\": 0,\n  \"istable\": 1,\n  \"links\": [],\n  \"modified\": \"2024-01-01 00:00:00.000000\",\n  \"modified_by\": \"Administrator\",\n  \"module\": \"TR TradeHub\",\n  \"name\": \"Commission Plan Rate\",\n  \"naming_rule\": \"Random\",\n  \"owner\": \"Administrator\",\n  \"permissions\": [],\n  \"quick_entry\": 0,\n  \"sort_field\": \"modified\",\n  \"sort_order\": \"DESC\",\n  \"states\": [],\n  \"track_changes\": 0\n}\n",
+        "last_modified": "2026-01-09T14:16:32.168376"
+      },
+      "task_intent": {
+        "title": "001-frappe-ile-marketplace-geli-tir",
+        "description": "",
+        "from_plan": false
+      },
+      "commits_behind_main": 0,
+      "status": "active",
+      "merged_at": null
+    }
+  },
+  "created_at": "2026-01-09T09:05:29.276751",
+  "last_updated": "2026-01-09T14:16:31.908531"
+}

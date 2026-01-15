@@ -1,0 +1,843 @@
+{
+  "integrations_researched": [
+    {
+      "name": "Frappe Framework",
+      "type": "framework",
+      "verified_package": {
+        "name": "frappe-bench",
+        "install_command": "pip install frappe-bench",
+        "version": ">=5.0",
+        "verified": true
+      },
+      "api_patterns": {
+        "imports": [
+          "import frappe",
+          "from frappe import _",
+          "from frappe.model.document import Document"
+        ],
+        "initialization": "bench init frappe-bench && cd frappe-bench && bench new-site site_name",
+        "key_functions": [
+          "frappe.get_doc(doctype, name)",
+          "frappe.new_doc(doctype)",
+          "frappe.db.get_value()",
+          "frappe.db.sql()",
+          "@frappe.whitelist()",
+          "frappe.call()"
+        ],
+        "verified_against": "Context7 MCP: /websites/frappe_io-framework + https://docs.frappe.io/framework"
+      },
+      "configuration": {
+        "env_vars": [],
+        "config_files": ["site_config.json", "common_site_config.json"],
+        "dependencies": ["Python 3.10+", "Node.js 18+", "Redis 6+", "MariaDB 10.6.6+", "yarn 1.12+", "wkhtmltopdf"]
+      },
+      "infrastructure": {
+        "requires_docker": false,
+        "docker_available": true,
+        "docker_image": "frappe/bench:latest",
+        "ports": [8000, 9000],
+        "volumes": ["/sites", "/logs"]
+      },
+      "gotchas": [
+        "Python 3.10+ required for Frappe v15",
+        "Use 'bench pip' for package management within the virtual environment",
+        "Ubuntu 24.04 may have 'externally-managed-environment' pip error - use venv",
+        "uv is now the default package manager in recent releases"
+      ],
+      "research_sources": [
+        "https://pypi.org/project/frappe-bench/",
+        "https://docs.frappe.io/framework/user/en/tutorial/install-and-setup-bench",
+        "https://github.com/frappe/bench",
+        "Context7 MCP: /websites/frappe_io-framework"
+      ]
+    },
+    {
+      "name": "ERPNext",
+      "type": "application",
+      "verified_package": {
+        "name": "erpnext (Frappe App)",
+        "install_command": "bench get-app erpnext && bench --site {site} install-app erpnext",
+        "version": "v15.x",
+        "verified": true
+      },
+      "api_patterns": {
+        "imports": [
+          "import erpnext",
+          "from erpnext.selling.doctype.sales_order.sales_order import make_delivery_note",
+          "from erpnext.stock.doctype.item.item import Item"
+        ],
+        "initialization": "bench get-app erpnext && bench --site {site} install-app erpnext",
+        "key_functions": [
+          "POST /api/resource/Sales Order",
+          "POST /api/resource/Customer",
+          "POST /api/resource/Item",
+          "POST /api/method/erpnext.selling.doctype.sales_order.sales_order.make_delivery_note",
+          "POST /api/method/erpnext.selling.doctype.sales_order.sales_order.make_sales_invoice"
+        ],
+        "verified_against": "Context7 MCP: /websites/frappe_io_erpnext + https://docs.erpnext.com"
+      },
+      "configuration": {
+        "env_vars": [],
+        "config_files": ["site_config.json"],
+        "dependencies": ["frappe", "erpnext stock modules", "erpnext accounts modules"]
+      },
+      "key_doctypes": [
+        "Item",
+        "Item Group",
+        "Price List",
+        "Customer",
+        "Supplier",
+        "Sales Order",
+        "Purchase Order",
+        "Delivery Note",
+        "Sales Invoice",
+        "Payment Entry",
+        "Stock Ledger Entry",
+        "Warehouse",
+        "Request for Quotation",
+        "Quotation"
+      ],
+      "infrastructure": {
+        "requires_docker": false,
+        "embedded_with_frappe": true
+      },
+      "gotchas": [
+        "All API calls require authentication (token-based or password-based)",
+        "Use v1 API prefix /api/resource/ or v2 prefix /api/v2/document/ for Frappe v15+",
+        "DocType names in API should be the exact name with spaces (e.g., 'Sales Order')",
+        "JSON format required for all API communications"
+      ],
+      "research_sources": [
+        "https://docs.erpnext.com/docs/user/manual/en/sales-integration",
+        "https://docs.frappe.io/framework/user/en/guides/integration/rest_api",
+        "Context7 MCP: /websites/frappe_io_erpnext"
+      ]
+    },
+    {
+      "name": "Frappe CRM",
+      "type": "application",
+      "verified_package": {
+        "name": "crm (Frappe App)",
+        "install_command": "bench get-app crm && bench --site {site} install-app crm",
+        "version": "v1.53.x",
+        "verified": true
+      },
+      "api_patterns": {
+        "imports": [],
+        "initialization": "bench get-app crm && bench --site {site} install-app crm",
+        "key_functions": [
+          "Lead management",
+          "Deal pipeline",
+          "Contact management",
+          "Kanban view for leads"
+        ],
+        "verified_against": "Context7 MCP: /frappe/crm + https://frappe.io"
+      },
+      "configuration": {
+        "env_vars": [],
+        "config_files": [],
+        "dependencies": ["frappe"]
+      },
+      "infrastructure": {
+        "requires_docker": false,
+        "embedded_with_frappe": true
+      },
+      "gotchas": [
+        "Designed for modern sales teams with Kanban view",
+        "Can be activated as a paid add-on in multi-tenant setups",
+        "Integrates with Frappe's communication system"
+      ],
+      "research_sources": [
+        "https://github.com/frappe/crm",
+        "https://frappe.io",
+        "Context7 MCP: /frappe/crm"
+      ]
+    },
+    {
+      "name": "Frappe HRMS",
+      "type": "application",
+      "verified_package": {
+        "name": "hrms (Frappe App)",
+        "install_command": "bench get-app hrms && bench --site {site} install-app hrms",
+        "version": "latest",
+        "verified": true
+      },
+      "api_patterns": {
+        "imports": [],
+        "initialization": "bench get-app hrms && bench --site {site} install-app hrms",
+        "key_functions": [
+          "Employee lifecycle management",
+          "Leave and attendance",
+          "Expense claims",
+          "Performance management",
+          "Payroll"
+        ],
+        "verified_against": "Context7 MCP: /frappe/hrms + https://frappe.io/hr"
+      },
+      "configuration": {
+        "env_vars": [],
+        "config_files": [],
+        "dependencies": ["frappe", "erpnext (optional)"]
+      },
+      "infrastructure": {
+        "requires_docker": false,
+        "embedded_with_frappe": true
+      },
+      "gotchas": [
+        "Can work standalone or integrated with ERPNext",
+        "Payroll requires proper accounting setup",
+        "Useful for managing field sales and dealer teams"
+      ],
+      "research_sources": [
+        "https://github.com/frappe/hrms",
+        "https://frappe.io/hr",
+        "Context7 MCP: /frappe/hrms"
+      ]
+    },
+    {
+      "name": "Frappe Helpdesk",
+      "type": "application",
+      "verified_package": {
+        "name": "helpdesk (Frappe App)",
+        "install_command": "bench get-app helpdesk --branch main && bench --site {site} install-app helpdesk",
+        "version": "latest",
+        "verified": true
+      },
+      "api_patterns": {
+        "imports": [],
+        "initialization": "bench get-app helpdesk --branch main && bench --site {site} install-app helpdesk",
+        "key_functions": [
+          "Ticket management",
+          "SLA tracking",
+          "Auto-assignment rules",
+          "Knowledge base",
+          "Agent and customer portals"
+        ],
+        "verified_against": "https://docs.frappe.io/helpdesk/installation"
+      },
+      "configuration": {
+        "env_vars": [],
+        "config_files": [],
+        "dependencies": ["frappe", "Python 3.6+", "Node.js 14.18.0+"]
+      },
+      "infrastructure": {
+        "requires_docker": false,
+        "docker_available": true
+      },
+      "gotchas": [
+        "Use --branch main for latest version",
+        "Dual portals for agents and customers",
+        "Integrates with Frappe's email system"
+      ],
+      "research_sources": [
+        "https://github.com/frappe/helpdesk",
+        "https://docs.frappe.io/helpdesk/installation",
+        "https://frappedesk.com/"
+      ]
+    },
+    {
+      "name": "Frappe Insights",
+      "type": "application",
+      "verified_package": {
+        "name": "insights (Frappe App)",
+        "install_command": "bench get-app insights --branch version-3 && bench --site {site} install-app insights",
+        "version": "version-3",
+        "verified": true
+      },
+      "api_patterns": {
+        "imports": [],
+        "initialization": "bench get-app insights --branch version-3 && bench --site {site} install-app insights",
+        "key_functions": [
+          "Query builder (no SQL required)",
+          "Visual dashboards",
+          "Multiple data source support",
+          "eCharts visualizations"
+        ],
+        "verified_against": "Context7 MCP: /frappe/insights + https://docs.frappe.io/insights"
+      },
+      "configuration": {
+        "env_vars": [],
+        "config_files": [],
+        "dependencies": ["frappe v14+", "Node.js 18+"]
+      },
+      "database_support": ["MySQL", "PostgreSQL", "DuckDB", "BigQuery"],
+      "infrastructure": {
+        "requires_docker": false,
+        "embedded_with_frappe": true
+      },
+      "gotchas": [
+        "Requires Node.js v18+ (while Frappe v14 supports Node v14+)",
+        "Use --branch version-3 for latest features",
+        "Built on Ibis library for SQL composition"
+      ],
+      "research_sources": [
+        "https://github.com/frappe/insights",
+        "https://docs.frappe.io/insights/get-started/installation",
+        "Context7 MCP: /frappe/insights"
+      ]
+    },
+    {
+      "name": "Frappe Builder",
+      "type": "application",
+      "verified_package": {
+        "name": "builder (Frappe App)",
+        "install_command": "bench get-app builder && bench --site {site} install-app builder",
+        "version": "stable",
+        "verified": true
+      },
+      "api_patterns": {
+        "imports": [],
+        "initialization": "bench get-app builder && bench --site {site} install-app builder",
+        "key_functions": [
+          "Visual page builder",
+          "Responsive design",
+          "Frappe CMS integration",
+          "Client/global scripts",
+          "Click-to-publish"
+        ],
+        "verified_against": "https://docs.frappe.io/builder/introduction"
+      },
+      "configuration": {
+        "env_vars": [],
+        "config_files": [],
+        "dependencies": ["frappe", "Frappe UI (Vue 3)"]
+      },
+      "infrastructure": {
+        "requires_docker": false,
+        "docker_available": true,
+        "docker_image": "ghcr.io/frappe/builder"
+      },
+      "gotchas": [
+        "Figma-like visual editor",
+        "High Google Lighthouse scores due to minimal script bloat",
+        "Access builder at /builder path"
+      ],
+      "research_sources": [
+        "https://github.com/frappe/builder",
+        "https://docs.frappe.io/builder/introduction",
+        "https://frappe.io/builder"
+      ]
+    },
+    {
+      "name": "Frappe Lending",
+      "type": "application",
+      "verified_package": {
+        "name": "lending (Frappe App)",
+        "install_command": "bench get-app lending && bench --site {site} install-app lending",
+        "version": "latest",
+        "verified": true
+      },
+      "api_patterns": {
+        "imports": [],
+        "initialization": "bench get-app lending && bench --site {site} install-app lending",
+        "key_functions": [
+          "Loan application management",
+          "Loan disbursement",
+          "Repayment tracking",
+          "Collateral management",
+          "NPA classification",
+          "Co-lending and loan transfers"
+        ],
+        "verified_against": "https://github.com/frappe/lending"
+      },
+      "configuration": {
+        "env_vars": [],
+        "config_files": [],
+        "dependencies": ["frappe", "erpnext"]
+      },
+      "infrastructure": {
+        "requires_docker": false,
+        "embedded_with_frappe": true
+      },
+      "gotchas": [
+        "Originally a module in ERPNext, now standalone app",
+        "Used by Zerodha, Kinara Capital for high-volume lending",
+        "Automated DPD tracking and regulatory reporting"
+      ],
+      "research_sources": [
+        "https://github.com/frappe/lending",
+        "https://frappe.io/lending",
+        "https://cloud.frappe.io/marketplace/apps/lending"
+      ]
+    },
+    {
+      "name": "Print Designer",
+      "type": "application",
+      "verified_package": {
+        "name": "print_designer (Frappe App)",
+        "install_command": "bench get-app print_designer && bench --site {site} install-app print_designer",
+        "version": "develop",
+        "verified": true
+      },
+      "api_patterns": {
+        "imports": [],
+        "initialization": "bench get-app print_designer && bench --site {site} install-app print_designer",
+        "key_functions": [
+          "Visual print format designer",
+          "Dynamic data integration",
+          "Real-time preview"
+        ],
+        "verified_against": "https://github.com/frappe/print_designer"
+      },
+      "configuration": {
+        "env_vars": [],
+        "config_files": [],
+        "dependencies": ["frappe"]
+      },
+      "infrastructure": {
+        "requires_docker": false
+      },
+      "gotchas": [
+        "Only compatible with develop version of Frappe Framework",
+        "May not be production-ready for Frappe/ERPNext v15",
+        "Inspired by Adobe Illustrator, Photoshop, Figma"
+      ],
+      "research_sources": [
+        "https://github.com/frappe/print_designer",
+        "https://cloud.frappe.io/marketplace/apps/print_designer"
+      ]
+    },
+    {
+      "name": "iyzico Payment Gateway",
+      "type": "library",
+      "verified_package": {
+        "name": "iyzipay",
+        "install_command": "pip install iyzipay",
+        "version": ">=1.0.44",
+        "verified": true
+      },
+      "api_patterns": {
+        "imports": [
+          "import iyzipay"
+        ],
+        "initialization": "options = {'api_key': 'your_api_key', 'secret_key': 'your_secret_key', 'base_url': 'sandbox-api.iyzipay.com'}",
+        "key_functions": [
+          "iyzipay.PaymentRequest()",
+          "iyzipay.InstallmentInfo()",
+          "iyzipay.CardStorage()"
+        ],
+        "verified_against": "https://github.com/iyzico/iyzipay-python"
+      },
+      "configuration": {
+        "env_vars": ["IYZICO_API_KEY", "IYZICO_SECRET_KEY"],
+        "config_files": [],
+        "dependencies": []
+      },
+      "infrastructure": {
+        "requires_docker": false,
+        "external_service": true,
+        "sandbox_url": "sandbox-api.iyzipay.com",
+        "production_url": "api.iyzipay.com"
+      },
+      "gotchas": [
+        "Python 3.2, 3.3, 3.4 and 3.5 support dropped after v1.0.37",
+        "Turkish market focused payment gateway",
+        "Also available: django-iyzico for Django integration (unofficial)"
+      ],
+      "research_sources": [
+        "https://github.com/iyzico/iyzipay-python",
+        "https://pypi.org/project/iyzipay/",
+        "Context7 MCP: /iyzico/iyzipay-python"
+      ]
+    },
+    {
+      "name": "PayTR Payment Gateway",
+      "type": "service",
+      "verified_package": {
+        "name": "No official pip package",
+        "install_command": "Direct API integration using requests library",
+        "version": "N/A",
+        "verified": false
+      },
+      "api_patterns": {
+        "imports": [
+          "import base64",
+          "import hashlib",
+          "import hmac",
+          "import json",
+          "import requests"
+        ],
+        "initialization": "Generate payment token using merchant_id, merchant_key, merchant_salt",
+        "key_functions": [
+          "Create iframe token",
+          "Handle payment callback",
+          "Verify payment signature"
+        ],
+        "verified_against": "https://dev.paytr.com/en/direkt-api"
+      },
+      "configuration": {
+        "env_vars": ["PAYTR_MERCHANT_ID", "PAYTR_MERCHANT_KEY", "PAYTR_MERCHANT_SALT"],
+        "config_files": [],
+        "dependencies": ["requests"]
+      },
+      "infrastructure": {
+        "requires_docker": false,
+        "external_service": true
+      },
+      "gotchas": [
+        "No official Python SDK - must implement direct API integration",
+        "Token-based authentication with HMAC signature",
+        "Turkish market focused payment gateway",
+        "Node.js package 'node-paytr' exists but is unofficial"
+      ],
+      "research_sources": [
+        "https://dev.paytr.com/en/direkt-api",
+        "https://www.paytr.com/en/about-us"
+      ]
+    },
+    {
+      "name": "Stripe Payment Gateway",
+      "type": "library",
+      "verified_package": {
+        "name": "stripe",
+        "install_command": "pip install stripe",
+        "version": ">=14.1.0",
+        "verified": true
+      },
+      "api_patterns": {
+        "imports": [
+          "import stripe"
+        ],
+        "initialization": "stripe.api_key = 'sk_test_xxx'",
+        "key_functions": [
+          "stripe.PaymentIntent.create()",
+          "stripe.Customer.create()",
+          "stripe.Charge.create()",
+          "stripe.Subscription.create()",
+          "stripe.checkout.Session.create()"
+        ],
+        "verified_against": "https://docs.stripe.com/sdks + https://github.com/stripe/stripe-python"
+      },
+      "configuration": {
+        "env_vars": ["STRIPE_API_KEY", "STRIPE_WEBHOOK_SECRET"],
+        "config_files": [],
+        "dependencies": []
+      },
+      "infrastructure": {
+        "requires_docker": false,
+        "external_service": true
+      },
+      "gotchas": [
+        "Supports Python 3.6+",
+        "Use pip install stripe[async] for async support",
+        "Test vs Live API keys available in Stripe Dashboard",
+        "stripe-agent-toolkit available for AI workflows (Python 3.11+)"
+      ],
+      "research_sources": [
+        "https://pypi.org/project/stripe/",
+        "https://github.com/stripe/stripe-python",
+        "https://docs.stripe.com/get-started/development-environment?lang=python",
+        "Context7 MCP: /websites/stripe"
+      ]
+    },
+    {
+      "name": "Elasticsearch",
+      "type": "library",
+      "verified_package": {
+        "name": "elasticsearch",
+        "install_command": "pip install elasticsearch",
+        "version": ">=8.x",
+        "verified": true
+      },
+      "api_patterns": {
+        "imports": [
+          "from elasticsearch import Elasticsearch"
+        ],
+        "initialization": "es = Elasticsearch(['http://localhost:9200'])",
+        "key_functions": [
+          "es.index(index='name', document=doc)",
+          "es.search(index='name', query=query)",
+          "es.delete(index='name', id='doc_id')",
+          "es.bulk(operations)"
+        ],
+        "verified_against": "https://elasticsearch-py.readthedocs.io/ + https://github.com/elastic/elasticsearch-py"
+      },
+      "configuration": {
+        "env_vars": ["ELASTICSEARCH_URL", "ELASTICSEARCH_API_KEY"],
+        "config_files": [],
+        "dependencies": []
+      },
+      "infrastructure": {
+        "requires_docker": true,
+        "docker_image": "docker.elastic.co/elasticsearch/elasticsearch:8.x",
+        "ports": [9200, 9300],
+        "volumes": ["/usr/share/elasticsearch/data"]
+      },
+      "gotchas": [
+        "Use pip install elasticsearch[async] for async support",
+        "Older versions available as elasticsearch7 and elasticsearch8 packages",
+        "elasticsearch-dsl is now part of main package since v8.18.0",
+        "Type hints available since v7.10.0"
+      ],
+      "research_sources": [
+        "https://pypi.org/project/elasticsearch/",
+        "https://github.com/elastic/elasticsearch-py",
+        "https://www.elastic.co/docs/reference/elasticsearch/clients/python",
+        "Context7 MCP: /elastic/elasticsearch"
+      ]
+    },
+    {
+      "name": "OpenAI SDK",
+      "type": "library",
+      "verified_package": {
+        "name": "openai",
+        "install_command": "pip install openai",
+        "version": ">=1.0.0",
+        "verified": true
+      },
+      "api_patterns": {
+        "imports": [
+          "from openai import OpenAI"
+        ],
+        "initialization": "client = OpenAI(api_key='sk-xxx')",
+        "key_functions": [
+          "client.chat.completions.create()",
+          "client.embeddings.create()",
+          "client.images.generate()",
+          "client.audio.transcriptions.create()"
+        ],
+        "verified_against": "https://platform.openai.com/docs + https://github.com/openai/openai-python"
+      },
+      "configuration": {
+        "env_vars": ["OPENAI_API_KEY"],
+        "config_files": [],
+        "dependencies": []
+      },
+      "embedding_models": [
+        "text-embedding-3-small (1536 dimensions)",
+        "text-embedding-3-large (3072 dimensions)",
+        "text-embedding-ada-002 (1536 dimensions)"
+      ],
+      "infrastructure": {
+        "requires_docker": false,
+        "external_service": true
+      },
+      "gotchas": [
+        "Max 8192 tokens for embedding models",
+        "Use cosine similarity for semantic search",
+        "Pair with vector database (Qdrant, Pinecone, etc.) for production search"
+      ],
+      "research_sources": [
+        "https://platform.openai.com/docs/guides/embeddings",
+        "https://platform.openai.com/docs/api-reference/embeddings",
+        "https://github.com/openai/openai-python"
+      ]
+    },
+    {
+      "name": "Frappe GraphQL",
+      "type": "library",
+      "verified_package": {
+        "name": "frappe_graphql (Frappe App)",
+        "install_command": "bench get-app https://github.com/leam-tech/frappe_graphql && bench --site {site} install-app frappe_graphql",
+        "version": "latest",
+        "verified": true
+      },
+      "api_patterns": {
+        "imports": [],
+        "initialization": "bench get-app frappe_graphql && bench --site {site} install-app frappe_graphql",
+        "key_functions": [
+          "GraphQL queries",
+          "GraphQL mutations",
+          "Subscriptions via SocketIO",
+          "File uploads (multipart spec)"
+        ],
+        "verified_against": "https://github.com/leam-tech/frappe_graphql"
+      },
+      "configuration": {
+        "env_vars": [],
+        "config_files": ["site_config.json"],
+        "dependencies": ["frappe"],
+        "config_options": {
+          "frappe_graphql_depth_limit": 10,
+          "enable_introspection_in_production": 0
+        }
+      },
+      "infrastructure": {
+        "requires_docker": false,
+        "embedded_with_frappe": true
+      },
+      "gotchas": [
+        "Community package, not official Frappe app",
+        "Query/Mutation depth limited to 10 by default",
+        "Introspection disabled in production by default",
+        "Extend SDLs via graphql_sdl_dir hook"
+      ],
+      "research_sources": [
+        "https://github.com/leam-tech/frappe_graphql",
+        "https://docs.frappe.io/framework/user/en/api/rest"
+      ]
+    },
+    {
+      "name": "Frappe REST API",
+      "type": "built-in",
+      "verified_package": {
+        "name": "Built into Frappe Framework",
+        "install_command": "N/A - included with Frappe",
+        "version": "v15+",
+        "verified": true
+      },
+      "api_patterns": {
+        "imports": [],
+        "initialization": "Available automatically with Frappe installation",
+        "key_functions": [
+          "GET/POST /api/resource/{doctype}",
+          "GET/POST /api/method/{dotted.path.to.method}",
+          "GET/POST /api/v2/document/{doctype}",
+          "Authentication via API key or token"
+        ],
+        "verified_against": "https://docs.frappe.io/framework/user/en/api/rest"
+      },
+      "configuration": {
+        "env_vars": [],
+        "config_files": [],
+        "dependencies": ["frappe"]
+      },
+      "api_versions": {
+        "v1": "/api/resource/, /api/method/",
+        "v2": "/api/v2/document/, /api/v2/method/ (Frappe v15+)"
+      },
+      "authentication_methods": [
+        "Token-based authentication",
+        "Password-based authentication",
+        "OAuth provider support"
+      ],
+      "gotchas": [
+        "All DocTypes automatically have REST endpoints",
+        "Use @frappe.whitelist() decorator for custom API methods",
+        "v2 API available from Frappe v15+"
+      ],
+      "research_sources": [
+        "https://docs.frappe.io/framework/user/en/api/rest",
+        "https://docs.frappe.io/framework/user/en/guides/integration/rest_api"
+      ]
+    },
+    {
+      "name": "Multi-Tenancy Support",
+      "type": "built-in",
+      "verified_package": {
+        "name": "Built into Frappe Bench",
+        "install_command": "bench config dns_multitenant on",
+        "version": "N/A",
+        "verified": true
+      },
+      "api_patterns": {
+        "imports": [],
+        "initialization": "bench config dns_multitenant on && bench new-site tenant1.example.com",
+        "key_functions": [
+          "bench new-site",
+          "bench setup nginx",
+          "bench setup supervisor"
+        ],
+        "verified_against": "https://docs.frappe.io/framework/user/en/bench/guides/setup-multitenancy"
+      },
+      "configuration": {
+        "env_vars": [],
+        "config_files": ["/etc/hosts", "nginx.conf", "supervisor.conf"],
+        "dependencies": ["nginx", "supervisor"]
+      },
+      "multitenancy_types": ["DNS-based", "Port-based (Docker)"],
+      "infrastructure": {
+        "requires_docker": false,
+        "docker_available": true
+      },
+      "gotchas": [
+        "currentsite.txt should be empty for DNS-based multitenancy",
+        "Add routes for each site in /etc/hosts for development",
+        "Data isolation is automatic between sites",
+        "Each tenant can have different apps installed"
+      ],
+      "research_sources": [
+        "https://github.com/frappe/bench",
+        "https://docs.frappe.io/framework/user/en/bench/guides/setup-multitenancy",
+        "https://github.com/frappe/frappe_docker/blob/main/docs/port-based-multi-tenancy.md"
+      ]
+    },
+    {
+      "name": "Frappe AI/LLM Integration",
+      "type": "application",
+      "verified_package": {
+        "name": "Various community apps",
+        "install_command": "See specific app installation",
+        "version": "Various",
+        "verified": true
+      },
+      "available_solutions": [
+        {
+          "name": "Frappe Assistant Core (MCP)",
+          "url": "https://github.com/buildswithpaul/Frappe_Assistant_Core",
+          "description": "MCP-based LLM integration for ERPNext"
+        },
+        {
+          "name": "KAI (CrewAI)",
+          "url": "https://github.com/KorucuTech/kai",
+          "description": "CrewAI integration for AI Agents as DocTypes"
+        },
+        {
+          "name": "NextAI",
+          "url": "https://github.com/erpnextai/next_ai",
+          "description": "Gemini LLM integration for content generation"
+        },
+        {
+          "name": "DoppioBot Template",
+          "url": "https://frappe.io/blog/engineering/introducing-doppiobot-template",
+          "description": "AI chatbot template using LangChain"
+        }
+      ],
+      "compatible_llms": [
+        "OpenAI GPT-4+",
+        "Anthropic Claude",
+        "Google Gemini",
+        "Local models via Ollama/LM Studio"
+      ],
+      "gotchas": [
+        "No official Frappe AI app yet",
+        "Community solutions vary in maturity",
+        "MCP integration works with Claude, GPT, and other compatible models",
+        "LangChain recommended for building AI chatbots"
+      ],
+      "research_sources": [
+        "https://github.com/buildswithpaul/Frappe_Assistant_Core",
+        "https://github.com/KorucuTech/kai",
+        "https://frappe.io/blog/engineering/introducing-doppiobot-template"
+      ]
+    }
+  ],
+  "unverified_claims": [
+    {
+      "claim": "PayTR official Python SDK exists on PyPI",
+      "reason": "No official PayTR Python package found on PyPI; requires direct API integration",
+      "risk_level": "medium",
+      "mitigation": "Use requests library with HMAC authentication following PayTR Direct API documentation"
+    },
+    {
+      "claim": "Print Designer is production-ready for Frappe v15",
+      "reason": "Community reports indicate it may not be fully production-ready for v15",
+      "risk_level": "low",
+      "mitigation": "Test thoroughly before production deployment; use develop branch"
+    }
+  ],
+  "recommendations": [
+    "Use Frappe Framework v15 for latest features including API v2 support",
+    "Deploy multi-tenant setup with DNS-based multitenancy for vendor portals",
+    "Use Elasticsearch for full-text search (mentioned in feature spec: SRC-001)",
+    "Implement iyzico, PayTR, and Stripe for Turkish market payment coverage",
+    "PayTR requires custom integration - allocate development time for Direct API implementation",
+    "Consider Frappe Assistant Core for MCP-based AI integration",
+    "Use OpenAI embeddings with a vector database for semantic product search feature",
+    "Start with bench CLI for development, Docker for production deployment",
+    "Frappe Insights requires Node.js 18+ - ensure infrastructure supports this",
+    "GraphQL support available via community app frappe_graphql for API gateway requirements"
+  ],
+  "context7_libraries_used": [
+    "/websites/frappe_io-framework",
+    "/websites/frappe_io_erpnext",
+    "/frappe/crm",
+    "/frappe/hrms",
+    "/frappe/insights",
+    "/iyzico/iyzipay-python",
+    "/websites/stripe",
+    "/elastic/elasticsearch",
+    "/strawberry-graphql/strawberry"
+  ],
+  "created_at": "2026-01-08T00:00:00Z"
+}

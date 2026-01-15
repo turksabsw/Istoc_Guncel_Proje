@@ -1,0 +1,75 @@
+{
+  "project_root": "/home/ali/Masaüstü/Frappe_Marketplace",
+  "project_type": "single",
+  "services": {
+    "frappe-bench": {
+      "path": "./frappe-bench",
+      "tech_stack": ["python", "frappe", "vue.js", "mariadb", "redis"],
+      "port": 8000,
+      "dev_command": "bench start",
+      "test_command": "bench --site marketplace.local run-tests --app tr_tradehub",
+      "description": "Frappe Framework bench with ERPNext and custom tr_tradehub app"
+    },
+    "tr_tradehub": {
+      "path": "./frappe-bench/apps/tr_tradehub",
+      "tech_stack": ["python", "frappe"],
+      "port": null,
+      "dev_command": null,
+      "test_command": "bench --site marketplace.local run-tests --app tr_tradehub",
+      "description": "Custom marketplace app extending Frappe/ERPNext"
+    }
+  },
+  "infrastructure": {
+    "docker": false,
+    "database": "mariadb",
+    "cache": "redis",
+    "search_engine": "frappe-native (elasticsearch optional)",
+    "background_jobs": "rq (redis queue)",
+    "ports": {
+      "web": 8000,
+      "socketio": 9000,
+      "redis_cache": 13000,
+      "redis_queue": 11000
+    }
+  },
+  "conventions": {
+    "linter": "ruff",
+    "formatter": "black",
+    "testing": "pytest (via bench run-tests)",
+    "doctype_naming": "PascalCase with spaces (e.g., 'Seller Profile')",
+    "file_naming": "snake_case",
+    "api_pattern": "@frappe.whitelist()"
+  },
+  "frappe_config": {
+    "site_name": "marketplace.local",
+    "frappe_version": "15.95.0",
+    "developer_mode": true,
+    "apps_installed": ["frappe", "erpnext"],
+    "apps_to_install": ["tr_tradehub"]
+  },
+  "erpnext_integration": {
+    "modules_to_extend": [
+      "Item",
+      "Item Group",
+      "Price List",
+      "Customer",
+      "Supplier",
+      "Sales Order",
+      "Purchase Order",
+      "Delivery Note",
+      "Sales Invoice",
+      "Payment Entry",
+      "Stock Ledger",
+      "Warehouse"
+    ],
+    "optional_apps": [
+      "crm",
+      "helpdesk",
+      "insights",
+      "builder",
+      "hrms",
+      "lending",
+      "print_designer"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "file_path": ".auto-claude/specs/001-frappe-ile-marketplace-geli-tir/context.json",
+  "main_branch_history": [],
+  "task_views": {
+    "001-frappe-ile-marketplace-geli-tir": {
+      "task_id": "001-frappe-ile-marketplace-geli-tir",
+      "branch_point": {
+        "commit_hash": "7cf2fafa1c7854547ad0cb747584430b4ddbcf52",
+        "content": "",
+        "timestamp": "2026-01-09T14:16:31.729633"
+      },
+      "worktree_state": {
+        "content": "{\n  \"task_description\": \"Build TR-TradeHub B2B/B4B/C2C marketplace platform on Frappe Framework using frappe_b2b2b.json as specification reference. Maximize reuse of Frappe ecosystem apps (ERPNext, CRM, Helpdesk, Insights, etc.) rather than building from scratch.\",\n  \"scoped_services\": [\"frappe-bench\", \"tr_tradehub\"],\n  \"files_to_modify\": {\n    \"tr_tradehub\": [\n      \"tr_tradehub/tr_tradehub/doctype/*\",\n      \"tr_tradehub/tr_tradehub/api/*\",\n      \"tr_tradehub/tr_tradehub/dashboard/*\",\n      \"tr_tradehub/tr_tradehub/hooks.py\",\n      \"tr_tradehub/tr_tradehub/modules.txt\",\n      \"tr_tradehub/setup.py\"\n    ],\n    \"frappe-bench\": [\n      \"sites/marketplace.local/site_config.json\"\n    ]\n  },\n  \"files_to_reference\": [\n    {\n      \"path\": \"frappe_b2b2b.json\",\n      \"purpose\": \"Complete feature specification with 22 clusters and 262+ features\"\n    },\n    {\n      \"path\": \"frappe-bench/apps/erpnext/erpnext/stock/doctype/item/item.py\",\n      \"purpose\": \"ERPNext Item DocType for product extension pattern\"\n    },\n    {\n      \"path\": \"frappe-bench/apps/erpnext/erpnext/selling/doctype/sales_order/sales_order.py\",\n      \"purpose\": \"Order workflow and status management pattern\"\n    },\n    {\n      \"path\": \"frappe-bench/apps/erpnext/erpnext/buying/doctype/request_for_quotation/\",\n      \"purpose\": \"RFQ workflow pattern for B2B features\"\n    },\n    {\n      \"path\": \"frappe-bench/apps/frappe/frappe/desk/doctype/dashboard/\",\n      \"purpose\": \"Dashboard creation pattern\"\n    },\n    {\n      \"path\": \"frappe-bench/apps/frappe/frappe/model/document.py\",\n      \"purpose\": \"Base Document class for DocType controllers\"\n    }\n  ],\n  \"patterns\": {\n    \"doctype_controller\": \"Inherit from frappe.model.document.Document, use lifecycle hooks (before_insert, on_submit, etc.)\",\n    \"api_endpoint\": \"Use @frappe.whitelist() decorator, return dict responses\",\n    \"multi_tenant\": \"Add tenant_id field to all scoped DocTypes, filter via get_list_query hook\",\n    \"erpnext_sync\": \"Use on_submit/on_cancel hooks to sync marketplace DocTypes to ERPNext equivalents\",\n    \"dashboard_api\": \"Create @frappe.whitelist() methods that return chart-ready data structures\",\n    \"background_jobs\": \"Use frappe.enqueue() for heavy operations with RQ workers\"\n  },\n  \"existing_implementations\": {\n    \"description\": \"Frappe bench with Frappe v15.95.0 installed. ERPNext installed but may need app installation on site. Site 'marketplace.local' exists with developer mode enabled.\",\n    \"relevant_files\": [\n      \"frappe-bench/sites/common_site_config.json\",\n      \"frappe-bench/sites/marketplace.local/site_config.json\",\n      \"frappe-bench/sites/apps.json\"\n    ]\n  },\n  \"critical_decisions\": {\n    \"multi_tenant_strategy\": \"company-based isolation with tenant_id field on all scoped DocTypes\",\n    \"doctype_inheritance\": \"Create new marketplace DocTypes that link to ERPNext equivalents via sync hooks\",\n    \"search_engine\": \"Start with Frappe native, add Elasticsearch later for production scale\",\n    \"payment_escrow\": \"Ledger-based escrow using ERPNext Journal Entries\",\n    \"ai_integration\": \"External APIs (OpenAI) via background jobs\"\n  },\n  \"created_at\": \"2026-01-08T15:30:00.000000\"\n}\n",
+        "last_modified": "2026-01-09T14:16:32.144626"
+      },
+      "task_intent": {
+        "title": "001-frappe-ile-marketplace-geli-tir",
+        "description": "",
+        "from_plan": false
+      },
+      "commits_behind_main": 0,
+      "status": "active",
+      "merged_at": null
+    }
+  },
+  "created_at": "2026-01-09T09:05:29.114995",
+  "last_updated": "2026-01-09T14:16:31.735000"
+}

@@ -1,0 +1,28 @@
+{
+  "file_path": "frappe-bench/apps/tr_tradehub/tr_tradehub/doctype/attribute_set_item/attribute_set_item.json",
+  "main_branch_history": [],
+  "task_views": {
+    "001-frappe-ile-marketplace-geli-tir": {
+      "task_id": "001-frappe-ile-marketplace-geli-tir",
+      "branch_point": {
+        "commit_hash": "7cf2fafa1c7854547ad0cb747584430b4ddbcf52",
+        "content": "",
+        "timestamp": "2026-01-09T14:16:31.729633"
+      },
+      "worktree_state": {
+        "content": "{\n  \"actions\": [],\n  \"allow_rename\": 0,\n  \"creation\": \"2024-01-01 00:00:00.000000\",\n  \"doctype\": \"DocType\",\n  \"engine\": \"InnoDB\",\n  \"field_order\": [\n    \"attribute\",\n    \"attribute_label\",\n    \"is_required\",\n    \"is_variant\",\n    \"is_filterable\",\n    \"display_order\",\n    \"default_value\"\n  ],\n  \"fields\": [\n    {\n      \"fieldname\": \"attribute\",\n      \"fieldtype\": \"Link\",\n      \"in_list_view\": 1,\n      \"label\": \"Attribute\",\n      \"options\": \"Attribute\",\n      \"reqd\": 1\n    },\n    {\n      \"fetch_from\": \"attribute.attribute_label\",\n      \"fieldname\": \"attribute_label\",\n      \"fieldtype\": \"Data\",\n      \"in_list_view\": 1,\n      \"label\": \"Attribute Label\",\n      \"read_only\": 1\n    },\n    {\n      \"default\": \"0\",\n      \"description\": \"Override: Is this attribute required for products in this category?\",\n      \"fieldname\": \"is_required\",\n      \"fieldtype\": \"Check\",\n      \"in_list_view\": 1,\n      \"label\": \"Is Required\"\n    },\n    {\n      \"default\": \"0\",\n      \"description\": \"Override: Use this attribute for creating product variants\",\n      \"fetch_from\": \"attribute.is_variant\",\n      \"fieldname\": \"is_variant\",\n      \"fieldtype\": \"Check\",\n      \"in_list_view\": 1,\n      \"label\": \"Is Variant\"\n    },\n    {\n      \"default\": \"1\",\n      \"description\": \"Override: Show this attribute in filters\",\n      \"fetch_from\": \"attribute.is_filterable\",\n      \"fieldname\": \"is_filterable\",\n      \"fieldtype\": \"Check\",\n      \"label\": \"Is Filterable\"\n    },\n    {\n      \"default\": \"0\",\n      \"description\": \"Lower numbers appear first\",\n      \"fieldname\": \"display_order\",\n      \"fieldtype\": \"Int\",\n      \"in_list_view\": 1,\n      \"label\": \"Display Order\"\n    },\n    {\n      \"description\": \"Default value for this attribute in this category\",\n      \"fieldname\": \"default_value\",\n      \"fieldtype\": \"Data\",\n      \"label\": \"Default Value\"\n    }\n  ],\n  \"index_web_pages_for_search\": 0,\n  \"istable\": 1,\n  \"links\": [],\n  \"modified\": \"2024-01-01 00:00:00.000000\",\n  \"modified_by\": \"Administrator\",\n  \"module\": \"TR TradeHub\",\n  \"name\": \"Attribute Set Item\",\n  \"naming_rule\": \"Random\",\n  \"owner\": \"Administrator\",\n  \"permissions\": [],\n  \"quick_entry\": 0,\n  \"sort_field\": \"display_order\",\n  \"sort_order\": \"ASC\",\n  \"states\": [],\n  \"track_changes\": 0\n}\n",
+        "last_modified": "2026-01-09T14:16:32.162277"
+      },
+      "task_intent": {
+        "title": "001-frappe-ile-marketplace-geli-tir",
+        "description": "",
+        "from_plan": false
+      },
+      "commits_behind_main": 0,
+      "status": "active",
+      "merged_at": null
+    }
+  },
+  "created_at": "2026-01-09T09:05:29.250128",
+  "last_updated": "2026-01-09T14:16:31.879487"
+}

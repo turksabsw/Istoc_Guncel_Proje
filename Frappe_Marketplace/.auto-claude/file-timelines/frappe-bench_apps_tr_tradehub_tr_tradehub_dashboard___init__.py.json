@@ -1,0 +1,28 @@
+{
+  "file_path": "frappe-bench/apps/tr_tradehub/tr_tradehub/dashboard/__init__.py",
+  "main_branch_history": [],
+  "task_views": {
+    "001-frappe-ile-marketplace-geli-tir": {
+      "task_id": "001-frappe-ile-marketplace-geli-tir",
+      "branch_point": {
+        "commit_hash": "7cf2fafa1c7854547ad0cb747584430b4ddbcf52",
+        "content": "",
+        "timestamp": "2026-01-09T14:16:31.729633"
+      },
+      "worktree_state": {
+        "content": "# Copyright (c) 2024, TR TradeHub and contributors\n# For license information, please see license.txt\n\n\"\"\"\nDashboard Module for TR-TradeHub Marketplace\n\nThis module provides dashboard APIs and visualization components for:\n- Seller Dashboard: Sales metrics, order analytics, performance tracking\n- Admin Dashboard: Platform-wide metrics, moderation queue, compliance\n- Buyer Dashboard: Purchase history, saved items, recommendations\n\nDashboard APIs follow Frappe conventions:\n- Use @frappe.whitelist() for all endpoints\n- Return chart-ready data structures for frontend visualization\n- Implement caching for heavy queries\n- Support date range filtering\n\nAPI URL Pattern:\n    POST /api/method/tr_tradehub.dashboard.<module>.<function_name>\n\"\"\"\n\nfrom tr_tradehub.dashboard.seller_dashboard import (\n    get_seller_dashboard,\n    get_sales_metrics,\n    get_sales_trend_chart,\n    get_order_status_chart,\n    get_top_products,\n    get_recent_orders,\n    get_performance_summary,\n    get_category_performance,\n    get_revenue_breakdown,\n    get_customer_insights,\n    get_payout_summary,\n    get_conversion_metrics,\n)\n\n__all__ = [\n    # Seller Dashboard\n    \"get_seller_dashboard\",\n    \"get_sales_metrics\",\n    \"get_sales_trend_chart\",\n    \"get_order_status_chart\",\n    \"get_top_products\",\n    \"get_recent_orders\",\n    \"get_performance_summary\",\n    \"get_category_performance\",\n    \"get_revenue_breakdown\",\n    \"get_customer_insights\",\n    \"get_payout_summary\",\n    \"get_conversion_metrics\",\n]\n",
+        "last_modified": "2026-01-09T14:16:32.157898"
+      },
+      "task_intent": {
+        "title": "001-frappe-ile-marketplace-geli-tir",
+        "description": "",
+        "from_plan": false
+      },
+      "commits_behind_main": 0,
+      "status": "active",
+      "merged_at": null
+    }
+  },
+  "created_at": "2026-01-09T09:05:29.229398",
+  "last_updated": "2026-01-09T14:16:31.855034"
+}

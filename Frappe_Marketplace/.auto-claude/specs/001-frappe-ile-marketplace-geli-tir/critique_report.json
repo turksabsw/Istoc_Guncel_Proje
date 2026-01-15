@@ -1,0 +1,81 @@
+{
+  "critique_completed": true,
+  "issues_found": [
+    {
+      "severity": "high",
+      "category": "accuracy",
+      "description": "Environment Variables section was misleading - Frappe Framework uses config files (site_config.json, common_site_config.json), NOT environment variables. The original spec incorrectly implied environment variables were required.",
+      "location": "Lines 388-395 - 'Required Environment Variables' section",
+      "fix_applied": "Replaced with 'Configuration (site_config.json)' section showing proper JSON config format with explanation that Frappe uses config files",
+      "verified": true
+    },
+    {
+      "severity": "high",
+      "category": "accuracy",
+      "description": "PayTR integration claim was misleading - spec stated 'will use existing integrations: PayTR' but research confirmed there is NO official PayTR Python SDK. It requires custom Direct API integration using requests library with HMAC authentication.",
+      "location": "Lines 36-40 - 'Out of Scope' section",
+      "fix_applied": "Added new 'Payment Gateway Note' section clearly documenting: iyzico (official SDK), PayTR (NO SDK - custom implementation required), Stripe (official SDK)",
+      "verified": true
+    },
+    {
+      "severity": "medium",
+      "category": "completeness",
+      "description": "Missing app branch specifications - Research specifies Insights requires '--branch version-3' and Helpdesk requires '--branch main', but spec lacked these critical installation details.",
+      "location": "Frappe Ecosystem Integration Map section",
+      "fix_applied": "Added comprehensive 'Ecosystem App Installation Commands' section with all correct branches and a 'Compatibility Notes' table showing branch requirements and Node.js versions",
+      "verified": true
+    },
+    {
+      "severity": "medium",
+      "category": "alignment",
+      "description": "Print Designer compatibility warning missing - Research noted 'Only compatible with develop version of Frappe Framework' and 'May not be production-ready for Frappe/ERPNext v15', but spec listed it without warning.",
+      "location": "Frappe Ecosystem Integration Map",
+      "fix_applied": "Added warning emoji and note in installation command and Compatibility Notes table: '⚠️ May not be production-ready for v15'",
+      "verified": true
+    },
+    {
+      "severity": "medium",
+      "category": "accuracy",
+      "description": "Potentially incorrect import path - 'from frappe.utils.dashboard import get_chart_data' may not exist in Frappe Framework. Standard pattern uses frappe.utils utilities.",
+      "location": "Line 218-224 - Dashboard Visualization Pattern",
+      "fix_applied": "Changed import to 'from frappe.utils import cint, flt, getdate' which are standard Frappe utility imports",
+      "verified": true
+    },
+    {
+      "severity": "medium",
+      "category": "completeness",
+      "description": "GraphQL implementation undocumented - Spec mentions REST/GraphQL API gateway but didn't document that GraphQL requires the community app 'frappe_graphql' from leam-tech.",
+      "location": "Ecosystem App Installation Commands section",
+      "fix_applied": "Added installation command for frappe_graphql community app with note that it's required for GraphQL API gateway",
+      "verified": true
+    },
+    {
+      "severity": "low",
+      "category": "completeness",
+      "description": "Elasticsearch details lacking - Research recommends 'Use Elasticsearch for full-text search' but spec only mentioned search functionality without implementation details.",
+      "location": "search_discovery cluster description",
+      "fix_applied": "Added '(Elasticsearch recommended)' note to search_discovery cluster AND added full 'Search & AI Infrastructure' section with Elasticsearch setup, Docker command, and Python integration code",
+      "verified": true
+    },
+    {
+      "severity": "low",
+      "category": "completeness",
+      "description": "AI/semantic search details lacking - Research recommends 'Use OpenAI embeddings with a vector database for semantic product search' but spec had no implementation details for AI features.",
+      "location": "AI listing enrichment requirement",
+      "fix_applied": "Added 'AI Listing Enrichment (OpenAI)' subsection with installation command, Python code example, and configuration notes in site_config.json",
+      "verified": true
+    }
+  ],
+  "issues_fixed": true,
+  "no_issues_found": false,
+  "critique_summary": "Found 8 issues (2 high, 4 medium, 2 low severity). All issues have been fixed. Critical fixes: (1) Corrected misleading environment variables section to show proper Frappe config file approach, (2) Added warning that PayTR has no official Python SDK and requires custom implementation. Medium fixes: Added missing branch specifications for ecosystem apps, Print Designer compatibility warning, corrected dashboard import pattern, and documented GraphQL community app requirement. Low-priority enhancements: Added detailed Elasticsearch and OpenAI integration sections for search and AI features.",
+  "confidence_level": "high",
+  "recommendations": [
+    "During implementation, test Print Designer thoroughly before production deployment",
+    "Allocate extra development time for PayTR custom API integration",
+    "Consider using frappe_graphql app's depth limiting config (default 10) for production security",
+    "Ensure Node.js 18+ is available before installing Frappe Insights",
+    "Test Elasticsearch integration in staging before production deployment"
+  ],
+  "created_at": "2026-01-08T15:45:00Z"
+}

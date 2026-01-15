@@ -1,0 +1,28 @@
+{
+  "file_path": "frappe-bench/apps/tr_tradehub/tr_tradehub/doctype/shipping_zone/shipping_zone.py",
+  "main_branch_history": [],
+  "task_views": {
+    "001-frappe-ile-marketplace-geli-tir": {
+      "task_id": "001-frappe-ile-marketplace-geli-tir",
+      "branch_point": {
+        "commit_hash": "7cf2fafa1c7854547ad0cb747584430b4ddbcf52",
+        "content": "",
+        "timestamp": "2026-01-09T14:16:31.729633"
+      },
+      "worktree_state": {
+        "content": "# Copyright (c) 2024, TR TradeHub and contributors\n# For license information, please see license.txt\n\nfrom frappe.model.document import Document\n\n\nclass ShippingZone(Document):\n    \"\"\"\n    Shipping Zone child table for Shipping Rule.\n\n    Defines geographic zones where a shipping rule applies.\n    Supports filtering by country, city, and postal code range.\n    \"\"\"\n\n    def get_display_name(self):\n        \"\"\"Get display name for the zone.\"\"\"\n        if self.zone_name:\n            return self.zone_name\n\n        parts = [self.country]\n        if self.city:\n            parts.append(self.city)\n        if self.postal_code_from and self.postal_code_to:\n            parts.append(f\"({self.postal_code_from}-{self.postal_code_to})\")\n        elif self.postal_code_from:\n            parts.append(f\"({self.postal_code_from}+)\")\n\n        return \" - \".join(parts)\n",
+        "last_modified": "2026-01-09T14:16:32.203171"
+      },
+      "task_intent": {
+        "title": "001-frappe-ile-marketplace-geli-tir",
+        "description": "",
+        "from_plan": false
+      },
+      "commits_behind_main": 0,
+      "status": "active",
+      "merged_at": null
+    }
+  },
+  "created_at": "2026-01-09T09:05:29.428462",
+  "last_updated": "2026-01-09T14:16:32.067328"
+}

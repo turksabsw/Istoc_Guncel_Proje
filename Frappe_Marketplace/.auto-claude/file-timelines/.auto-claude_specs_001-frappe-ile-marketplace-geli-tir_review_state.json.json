@@ -1,0 +1,28 @@
+{
+  "file_path": ".auto-claude/specs/001-frappe-ile-marketplace-geli-tir/review_state.json",
+  "main_branch_history": [],
+  "task_views": {
+    "001-frappe-ile-marketplace-geli-tir": {
+      "task_id": "001-frappe-ile-marketplace-geli-tir",
+      "branch_point": {
+        "commit_hash": "7cf2fafa1c7854547ad0cb747584430b4ddbcf52",
+        "content": "",
+        "timestamp": "2026-01-09T14:16:31.729633"
+      },
+      "worktree_state": {
+        "content": "{\n  \"approved\": true,\n  \"approved_by\": \"auto\",\n  \"approved_at\": \"2026-01-08T15:43:38.796203\",\n  \"feedback\": [],\n  \"spec_hash\": \"03301fc68074ef9d84b8f1d233b73d9d\",\n  \"review_count\": 1\n}",
+        "last_modified": "2026-01-09T14:16:32.147444"
+      },
+      "task_intent": {
+        "title": "001-frappe-ile-marketplace-geli-tir",
+        "description": "",
+        "from_plan": false
+      },
+      "commits_behind_main": 0,
+      "status": "active",
+      "merged_at": null
+    }
+  },
+  "created_at": "2026-01-09T09:05:29.195469",
+  "last_updated": "2026-01-09T14:16:31.818999"
+}

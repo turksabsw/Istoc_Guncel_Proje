@@ -1,0 +1,28 @@
+{
+  "file_path": "MANUAL_SETUP_REQUIRED.md",
+  "main_branch_history": [],
+  "task_views": {
+    "001-frappe-ile-marketplace-geli-tir": {
+      "task_id": "001-frappe-ile-marketplace-geli-tir",
+      "branch_point": {
+        "commit_hash": "7cf2fafa1c7854547ad0cb747584430b4ddbcf52",
+        "content": "",
+        "timestamp": "2026-01-09T14:16:31.729633"
+      },
+      "worktree_state": {
+        "content": "# \u26a0\ufe0f MANUAL SETUP REQUIRED - TR-TradeHub\n\n## Action Required\n\nThe automated build process **cannot complete** certain tasks because the `bench` CLI is blocked in the automated environment for security reasons.\n\n**You must run the commands below manually to continue.**\n\n---\n\n## Quick Start (Recommended)\n\n```bash\n# 1. Navigate to the frappe-bench directory\ncd frappe-bench\n\n# 2. Check current status (optional - helps identify what's needed)\npython check_status.py\n\n# 3. Run the automated setup script\nchmod +x setup_erpnext.sh\n./setup_erpnext.sh\n```\n\n---\n\n## Current Status\n\n| Component | Status | Action Needed |\n|-----------|--------|---------------|\n| `apps/frappe/` | \u274c EMPTY | Download source |\n| `apps/erpnext/` | \u274c EMPTY | Download source |\n| `apps/tr_tradehub/` | \u2705 Created | Install on site |\n| `marketplace.local` site | \u2705 Exists | Install apps |\n\n---\n\n## Manual Commands (If Setup Script Fails)\n\nIf the setup script doesn't work, run these commands one by one:\n\n```bash\n# Navigate to frappe-bench\ncd frappe-bench\n\n# Step 1: Download Frappe source (if apps/frappe is empty)\nbench get-app frappe --branch version-15\n\n# Step 2: Download ERPNext source\nbench get-app erpnext --branch version-15\n\n# Step 3: Install ERPNext on the site\nbench --site marketplace.local install-app erpnext\n\n# Step 4: Install tr_tradehub on the site\nbench --site marketplace.local install-app tr_tradehub\n\n# Step 5: Run migrations\nbench --site marketplace.local migrate\n\n# Step 6: Verify\nbench --site marketplace.local list-apps\n```\n\n---\n\n## Verification\n\nAfter completing setup, run:\n\n```bash\ncd frappe-bench && bench --site marketplace.local list-apps\n```\n\n**Expected Output:**\n```\nfrappe\nerpnext\ntr_tradehub\n```\n\n---\n\n## After Manual Setup\n\nOnce verification passes:\n\n1. **Start the development server:**\n   ```bash\n   cd frappe-bench\n   bench start\n   ```\n\n2. **Access the application:**\n   - URL: http://localhost:8000\n   - Login with your admin credentials\n\n3. **Continue the automated build** - the remaining subtasks can proceed automatically\n\n---\n\n## Prerequisites\n\nBefore running setup commands, ensure you have:\n\n- \u2705 Python 3.10+ (`python3 --version`)\n- \u2705 Node.js 18+ (`node --version`)\n- \u2705 MariaDB 10.6.6+ running\n- \u2705 Redis 6+ running\n- \u2705 bench CLI installed (`pip install frappe-bench`)\n\n---\n\n## Troubleshooting\n\n### \"bench: command not found\"\n```bash\npip install frappe-bench\n# or\npip3 install frappe-bench\n```\n\n### Database connection errors\nEnsure MariaDB is running and credentials in `sites/marketplace.local/site_config.json` are correct.\n\n### Empty apps directories after bench get-app\nTry reinitializing the entire bench:\n```bash\ncd ..\nmv frappe-bench frappe-bench.bak\nbench init frappe-bench --frappe-branch version-15\ncd frappe-bench\nbench new-site marketplace.local\nbench get-app erpnext --branch version-15\n# Then continue with install commands\n```\n\n---\n\n## Files Created for Manual Setup\n\n- `frappe-bench/setup_erpnext.sh` - Automated setup script\n- `frappe-bench/check_status.py` - Installation status checker\n- `frappe-bench/MANUAL_SETUP_REQUIRED.md` - Additional documentation\n\n---\n\n*Last updated: 2026-01-08 (Retry Attempt 2)*\n*Subtasks blocked: subtask-1-1 (Install ERPNext), subtask-1-3 (Install tr_tradehub)*\n",
+        "last_modified": "2026-01-09T14:16:32.150656"
+      },
+      "task_intent": {
+        "title": "001-frappe-ile-marketplace-geli-tir",
+        "description": "",
+        "from_plan": false
+      },
+      "commits_behind_main": 0,
+      "status": "active",
+      "merged_at": null
+    }
+  },
+  "created_at": "2026-01-08T16:17:19.689354",
+  "last_updated": "2026-01-09T14:16:31.824384"
+}

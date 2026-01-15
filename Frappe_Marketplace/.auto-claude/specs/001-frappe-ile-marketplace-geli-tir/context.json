@@ -1,0 +1,67 @@
+{
+  "task_description": "Build TR-TradeHub B2B/B4B/C2C marketplace platform on Frappe Framework using frappe_b2b2b.json as specification reference. Maximize reuse of Frappe ecosystem apps (ERPNext, CRM, Helpdesk, Insights, etc.) rather than building from scratch.",
+  "scoped_services": ["frappe-bench", "tr_tradehub"],
+  "files_to_modify": {
+    "tr_tradehub": [
+      "tr_tradehub/tr_tradehub/doctype/*",
+      "tr_tradehub/tr_tradehub/api/*",
+      "tr_tradehub/tr_tradehub/dashboard/*",
+      "tr_tradehub/tr_tradehub/hooks.py",
+      "tr_tradehub/tr_tradehub/modules.txt",
+      "tr_tradehub/setup.py"
+    ],
+    "frappe-bench": [
+      "sites/marketplace.local/site_config.json"
+    ]
+  },
+  "files_to_reference": [
+    {
+      "path": "frappe_b2b2b.json",
+      "purpose": "Complete feature specification with 22 clusters and 262+ features"
+    },
+    {
+      "path": "frappe-bench/apps/erpnext/erpnext/stock/doctype/item/item.py",
+      "purpose": "ERPNext Item DocType for product extension pattern"
+    },
+    {
+      "path": "frappe-bench/apps/erpnext/erpnext/selling/doctype/sales_order/sales_order.py",
+      "purpose": "Order workflow and status management pattern"
+    },
+    {
+      "path": "frappe-bench/apps/erpnext/erpnext/buying/doctype/request_for_quotation/",
+      "purpose": "RFQ workflow pattern for B2B features"
+    },
+    {
+      "path": "frappe-bench/apps/frappe/frappe/desk/doctype/dashboard/",
+      "purpose": "Dashboard creation pattern"
+    },
+    {
+      "path": "frappe-bench/apps/frappe/frappe/model/document.py",
+      "purpose": "Base Document class for DocType controllers"
+    }
+  ],
+  "patterns": {
+    "doctype_controller": "Inherit from frappe.model.document.Document, use lifecycle hooks (before_insert, on_submit, etc.)",
+    "api_endpoint": "Use @frappe.whitelist() decorator, return dict responses",
+    "multi_tenant": "Add tenant_id field to all scoped DocTypes, filter via get_list_query hook",
+    "erpnext_sync": "Use on_submit/on_cancel hooks to sync marketplace DocTypes to ERPNext equivalents",
+    "dashboard_api": "Create @frappe.whitelist() methods that return chart-ready data structures",
+    "background_jobs": "Use frappe.enqueue() for heavy operations with RQ workers"
+  },
+  "existing_implementations": {
+    "description": "Frappe bench with Frappe v15.95.0 installed. ERPNext installed but may need app installation on site. Site 'marketplace.local' exists with developer mode enabled.",
+    "relevant_files": [
+      "frappe-bench/sites/common_site_config.json",
+      "frappe-bench/sites/marketplace.local/site_config.json",
+      "frappe-bench/sites/apps.json"
+    ]
+  },
+  "critical_decisions": {
+    "multi_tenant_strategy": "company-based isolation with tenant_id field on all scoped DocTypes",
+    "doctype_inheritance": "Create new marketplace DocTypes that link to ERPNext equivalents via sync hooks",
+    "search_engine": "Start with Frappe native, add Elasticsearch later for production scale",
+    "payment_escrow": "Ledger-based escrow using ERPNext Journal Entries",
+    "ai_integration": "External APIs (OpenAI) via background jobs"
+  },
+  "created_at": "2026-01-08T15:30:00.000000"
+}

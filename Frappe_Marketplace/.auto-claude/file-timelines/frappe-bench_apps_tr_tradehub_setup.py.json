@@ -1,0 +1,28 @@
+{
+  "file_path": "frappe-bench/apps/tr_tradehub/setup.py",
+  "main_branch_history": [],
+  "task_views": {
+    "001-frappe-ile-marketplace-geli-tir": {
+      "task_id": "001-frappe-ile-marketplace-geli-tir",
+      "branch_point": {
+        "commit_hash": "7cf2fafa1c7854547ad0cb747584430b4ddbcf52",
+        "content": "",
+        "timestamp": "2026-01-09T14:16:31.729633"
+      },
+      "worktree_state": {
+        "content": "from setuptools import setup, find_packages\n\nwith open(\"requirements.txt\") as f:\n    install_requires = f.read().strip().split(\"\\n\")\n\n# get version from __version__ variable in tr_tradehub/__init__.py\nfrom tr_tradehub import __version__ as version\n\nsetup(\n    name=\"tr_tradehub\",\n    version=version,\n    description=\"TR-TradeHub B2B/B4B/C2C Marketplace Platform\",\n    author=\"TR-TradeHub\",\n    author_email=\"info@tr-tradehub.com\",\n    packages=find_packages(),\n    zip_safe=False,\n    include_package_data=True,\n    install_requires=install_requires,\n    python_requires=\">=3.10\",\n)\n",
+        "last_modified": "2026-01-09T14:16:32.152382"
+      },
+      "task_intent": {
+        "title": "001-frappe-ile-marketplace-geli-tir",
+        "description": "",
+        "from_plan": false
+      },
+      "commits_behind_main": 0,
+      "status": "active",
+      "merged_at": null
+    }
+  },
+  "created_at": "2026-01-08T16:17:19.727918",
+  "last_updated": "2026-01-09T14:16:31.834272"
+}

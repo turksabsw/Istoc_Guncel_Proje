@@ -1,0 +1,28 @@
+{
+  "file_path": "frappe-bench/apps/tr_tradehub/tr_tradehub/doctype/sub_order_item/sub_order_item.py",
+  "main_branch_history": [],
+  "task_views": {
+    "001-frappe-ile-marketplace-geli-tir": {
+      "task_id": "001-frappe-ile-marketplace-geli-tir",
+      "branch_point": {
+        "commit_hash": "7cf2fafa1c7854547ad0cb747584430b4ddbcf52",
+        "content": "",
+        "timestamp": "2026-01-09T14:16:31.729633"
+      },
+      "worktree_state": {
+        "content": "# Copyright (c) 2024, TR TradeHub and contributors\n# For license information, please see license.txt\n\nimport frappe\nfrom frappe import _\nfrom frappe.model.document import Document\nfrom frappe.utils import flt\n\n\nclass SubOrderItem(Document):\n    \"\"\"\n    Sub Order Item child table for Sub Order.\n\n    Represents a single item in a seller's sub-order.\n    Contains pricing, quantity, and fulfillment tracking.\n    \"\"\"\n\n    def validate(self):\n        \"\"\"Validate item data.\"\"\"\n        self.validate_qty()\n        self.calculate_totals()\n\n    def validate_qty(self):\n        \"\"\"Validate quantity values.\"\"\"\n        if flt(self.qty) <= 0:\n            frappe.throw(_(\"Quantity must be greater than 0\"))\n\n        if flt(self.delivered_qty) > flt(self.qty):\n            frappe.throw(_(\"Delivered quantity cannot exceed ordered quantity\"))\n\n        if flt(self.returned_qty) > flt(self.delivered_qty):\n            frappe.throw(_(\"Returned quantity cannot exceed delivered quantity\"))\n\n    def calculate_totals(self):\n        \"\"\"Calculate line totals and derived values.\"\"\"\n        # Line subtotal = unit_price * qty\n        self.line_subtotal = flt(self.unit_price) * flt(self.qty)\n\n        # Calculate discount\n        if self.discount_type == \"Percentage\":\n            self.discount_amount = flt(self.line_subtotal) * flt(self.discount_value) / 100\n        elif self.discount_type == \"Fixed\":\n            self.discount_amount = flt(self.discount_value)\n        else:\n            self.discount_amount = 0\n\n        # Taxable amount (after discount)\n        taxable_amount = flt(self.line_subtotal) - flt(self.discount_amount)\n\n        # Calculate tax\n        self.tax_amount = taxable_amount * flt(self.tax_rate) / 100\n\n        # Line total = taxable_amount + tax\n        self.line_total = taxable_amount + flt(self.tax_amount)\n\n        # Calculate commission\n        self.commission_amount = taxable_amount * flt(self.commission_rate) / 100\n\n    def get_display_data(self):\n        \"\"\"Get item data for display/API.\"\"\"\n        return {\n            \"listing\": self.listing,\n            \"listing_variant\": self.listing_variant,\n            \"title\": self.title,\n            \"sku\": self.sku,\n            \"primary_image\": self.primary_image,\n            \"qty\": self.qty,\n            \"delivered_qty\": self.delivered_qty,\n            \"returned_qty\": self.returned_qty,\n            \"unit_price\": self.unit_price,\n            \"compare_at_price\": self.compare_at_price,\n            \"discount_amount\": self.discount_amount,\n            \"line_subtotal\": self.line_subtotal,\n            \"tax_rate\": self.tax_rate,\n            \"tax_amount\": self.tax_amount,\n            \"line_total\": self.line_total,\n            \"fulfillment_status\": self.fulfillment_status,\n            \"tracking_number\": self.tracking_number,\n            \"carrier\": self.carrier\n        }\n\n    def get_pending_qty(self):\n        \"\"\"Get quantity pending delivery.\"\"\"\n        return flt(self.qty) - flt(self.delivered_qty)\n\n    def get_net_qty(self):\n        \"\"\"Get net quantity (delivered minus returned).\"\"\"\n        return flt(self.delivered_qty) - flt(self.returned_qty)\n\n    def update_fulfillment_status(self):\n        \"\"\"Update fulfillment status based on quantities.\"\"\"\n        if flt(self.returned_qty) == flt(self.qty):\n            self.fulfillment_status = \"Returned\"\n        elif flt(self.delivered_qty) >= flt(self.qty):\n            self.fulfillment_status = \"Delivered\"\n        elif flt(self.delivered_qty) > 0:\n            self.fulfillment_status = \"Partially Delivered\"\n",
+        "last_modified": "2026-01-09T14:16:32.207297"
+      },
+      "task_intent": {
+        "title": "001-frappe-ile-marketplace-geli-tir",
+        "description": "",
+        "from_plan": false
+      },
+      "commits_behind_main": 0,
+      "status": "active",
+      "merged_at": null
+    }
+  },
+  "created_at": "2026-01-09T09:05:29.446924",
+  "last_updated": "2026-01-09T14:16:32.086893"
+}

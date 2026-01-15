@@ -1,0 +1,28 @@
+# Frappe & ERPNext apps (bunlar git clone ile kurulacak)
+Frappe_Marketplace/frappe-bench/apps/frappe/
+Frappe_Marketplace/frappe-bench/apps/erpnext/
+
+# Site specific
+Frappe_Marketplace/frappe-bench/sites/*/site_config.json
+Frappe_Marketplace/frappe-bench/sites/*/private/
+Frappe_Marketplace/frappe-bench/sites/*/public/files/
+Frappe_Marketplace/frappe-bench/sites/*/logs/
+Frappe_Marketplace/frappe-bench/sites/*/locks/
+Frappe_Marketplace/frappe-bench/sites/*/indexes/
+Frappe_Marketplace/frappe-bench/sites/*/.test_log
+Frappe_Marketplace/frappe-bench/sites/*/touched_tables.json
+
+# Bench
+Frappe_Marketplace/frappe-bench/env/
+Frappe_Marketplace/frappe-bench/logs/
+Frappe_Marketplace/frappe-bench/config/
+
+# Python
+*.pyc
+__pycache__/
+
+# Node
+node_modules/
+
+# OS
+.DS_Store
