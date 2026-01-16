@@ -1,0 +1,34 @@
+{
+  "sandbox": {
+    "enabled": true,
+    "autoAllowBashIfSandboxed": true
+  },
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "Read(./**)",
+      "Write(./**)",
+      "Edit(./**)",
+      "Glob(./**)",
+      "Grep(./**)",
+      "Read(/home/ali/Masa\u00fcst\u00fc/Frappe_Marketplace_V3 1/.worktrees/001-mock-data-generator-app/**)",
+      "Write(/home/ali/Masa\u00fcst\u00fc/Frappe_Marketplace_V3 1/.worktrees/001-mock-data-generator-app/**)",
+      "Edit(/home/ali/Masa\u00fcst\u00fc/Frappe_Marketplace_V3 1/.worktrees/001-mock-data-generator-app/**)",
+      "Glob(/home/ali/Masa\u00fcst\u00fc/Frappe_Marketplace_V3 1/.worktrees/001-mock-data-generator-app/**)",
+      "Grep(/home/ali/Masa\u00fcst\u00fc/Frappe_Marketplace_V3 1/.worktrees/001-mock-data-generator-app/**)",
+      "Read(/home/ali/Masa\u00fcst\u00fc/Frappe_Marketplace_V3 1/.worktrees/001-mock-data-generator-app/.auto-claude/specs/001-mock-data-generator-app/**)",
+      "Write(/home/ali/Masa\u00fcst\u00fc/Frappe_Marketplace_V3 1/.worktrees/001-mock-data-generator-app/.auto-claude/specs/001-mock-data-generator-app/**)",
+      "Edit(/home/ali/Masa\u00fcst\u00fc/Frappe_Marketplace_V3 1/.worktrees/001-mock-data-generator-app/.auto-claude/specs/001-mock-data-generator-app/**)",
+      "Bash(*)",
+      "WebFetch(*)",
+      "WebSearch(*)",
+      "mcp__context7__resolve-library-id(*)",
+      "mcp__context7__get-library-docs(*)",
+      "mcp__graphiti-memory__search_nodes(*)",
+      "mcp__graphiti-memory__search_facts(*)",
+      "mcp__graphiti-memory__add_episode(*)",
+      "mcp__graphiti-memory__get_episodes(*)",
+      "mcp__graphiti-memory__get_entity_edge(*)"
+    ]
+  }
+}

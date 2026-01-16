@@ -1,0 +1,37 @@
+{
+  "project_root": "/home/ali/Masaüstü/Frappe_Marketplace_V3 1",
+  "project_type": "single",
+  "services": {
+    "mock_engine": {
+      "path": "Frappe_Marketplace/frappe-bench/apps/mock_engine",
+      "tech_stack": ["python", "frappe"],
+      "port": 8000,
+      "dev_command": "bench start",
+      "test_command": "bench --site localhost run-tests --app mock_engine",
+      "install_command": "bench --site localhost install-app mock_engine",
+      "create_command": "bench new-app mock_engine"
+    }
+  },
+  "infrastructure": {
+    "docker": false,
+    "database": "mariadb",
+    "cache": "redis",
+    "queue": "redis"
+  },
+  "conventions": {
+    "linter": "ruff",
+    "formatter": "black",
+    "testing": "frappe.tests",
+    "naming": "snake_case",
+    "doctype_naming": "Title Case"
+  },
+  "frappe_bench_path": "Frappe_Marketplace/frappe-bench",
+  "existing_apps": ["frappe", "erpnext", "tr_tradehub"],
+  "dependencies": {
+    "python": [
+      "google-genai>=1.0.0",
+      "pydantic>=2.0.0",
+      "requests>=2.28.0"
+    ]
+  }
+}
