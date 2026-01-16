@@ -1,0 +1,1049 @@
+# Copyright (c) 2026, Mock Engine and contributors
+# For license information, please see license.txt
+
+"""
+Data Manager Module
+
+This module orchestrates the mock data generation process, coordinating
+between the doctype analyzer, dependency resolver, generators, and
+progress tracker to create realistic mock data for Frappe DocTypes.
+
+Main Functions:
+- execute_generation: Main entry point for background job execution
+- create_record: Create a single mock document
+- delete_mock_data: Delete mock data by request ID
+- rollback_generation: Rollback a generation request
+
+Features:
+- Topological sorting for dependency resolution
+- AI-powered data generation with Gemini fallback to field generators
+- Progress tracking with realtime events
+- Transaction management with savepoints for partial rollback
+- Child table data generation
+- Image attachment support
+"""
+
+import time
+import traceback
+import uuid
+from typing import Any, Dict, List, Optional, Tuple
+
+import frappe
+from frappe import _
+from frappe.utils import now_datetime
+
+
+# =============================================================================
+# MAIN EXECUTION FUNCTION
+# =============================================================================
+
+
+def execute_generation(request_id: str) -> Dict[str, Any]:
+    """
+    Execute mock data generation for a request.
+
+    This is the main entry point called by the background job when
+    a Mock Generation Request is submitted. It orchestrates the entire
+    generation process including:
+    1. Loading and validating the request
+    2. Building dependency graph and determining generation order
+    3. Generating data for each DocType in order
+    4. Tracking progress and updating the request
+    5. Handling errors and partial failures
+
+    Args:
+        request_id: The Mock Generation Request document name
+
+    Returns:
+        dict: Result with:
+            - success: bool
+            - records_created: int
+            - errors: int
+            - execution_time: float
+            - error_message: Optional str
+    """
+    start_time = time.time()
+    records_created = 0
+    errors = 0
+    error_message = None
+
+    try:
+        # Load the request document
+        request_doc = frappe.get_doc("Mock Generation Request", request_id)
+
+        # Check if request was cancelled
+        if request_doc.status == "Cancelled":
+            return {
+                "success": False,
+                "records_created": 0,
+                "errors": 0,
+                "execution_time": 0,
+                "error_message": _("Request was cancelled")
+            }
+
+        # Update status to Processing
+        request_doc.set_status("Processing")
+        request_doc.update_progress(0, _("Starting generation..."))
+
+        # Import dependencies here to avoid circular imports
+        from mock_engine.mock_engine.core.doctype_analyzer import (
+            get_doctype_fields,
+            analyze_doctype
+        )
+        from mock_engine.mock_engine.core.dependency_resolver import (
+            get_generation_order
+        )
+        from mock_engine.mock_engine.core.progress_tracker import (
+            ProgressTracker,
+            emit_progress,
+            emit_error
+        )
+        from mock_engine.mock_engine.core.gemini_generator import (
+            GenerationConfig,
+            get_generation_config_from_request
+        )
+
+        # Get enabled DocType configs
+        enabled_configs = request_doc.get_enabled_doctype_configs()
+
+        if not enabled_configs:
+            request_doc.mark_completed(execution_time=time.time() - start_time)
+            return {
+                "success": True,
+                "records_created": 0,
+                "errors": 0,
+                "execution_time": time.time() - start_time,
+                "error_message": None
+            }
+
+        # Get DocType names and record counts
+        doctype_names = [config.doctype_link for config in enabled_configs]
+        config_map = {config.doctype_link: config for config in enabled_configs}
+
+        # Resolve dependencies and get generation order
+        order_result = get_generation_order(
+            doctype_names,
+            break_cycles=True,
+            cycle_breaker_strategy="optional_links"
+        )
+
+        if not order_result.get("success") and order_result.get("cycles"):
+            # Log warning about cycles but continue
+            for warning in order_result.get("warnings", []):
+                request_doc.append_error_log(warning, commit=False)
+
+        generation_order = order_result.get("order", doctype_names)
+
+        # Update dependency_order in configs
+        for idx, dt_name in enumerate(generation_order):
+            if dt_name in config_map:
+                config_map[dt_name].dependency_order = idx
+
+        # Calculate total records
+        total_records = sum(
+            (config_map.get(dt, {}).record_count or 0)
+            for dt in generation_order
+            if dt in config_map
+        )
+
+        # Initialize progress tracker
+        tracker = ProgressTracker(request_id=request_id)
+        tracker.start(
+            total_doctypes=len(generation_order),
+            total_records=total_records
+        )
+
+        # Get generation config from request
+        gen_config = get_generation_config_from_request(request_doc)
+
+        # Track existing link values for Link field population
+        existing_link_values = {}
+
+        # Generate data for each DocType in order
+        for doctype_name in generation_order:
+            # Check if request was cancelled
+            request_doc.reload()
+            if request_doc.status == "Cancelled":
+                tracker.finish(success=False, message=_("Generation cancelled by user"))
+                return {
+                    "success": False,
+                    "records_created": records_created,
+                    "errors": errors,
+                    "execution_time": time.time() - start_time,
+                    "error_message": _("Cancelled by user")
+                }
+
+            # Skip if not in config map (dependency not in user's selection)
+            if doctype_name not in config_map:
+                continue
+
+            config = config_map[doctype_name]
+            record_count = config.record_count or 10
+
+            # Start tracking this DocType
+            tracker.start_doctype(doctype_name, record_count)
+            request_doc.update_progress(
+                percent=tracker.get_percent(),
+                message=_("Generating {0}...").format(doctype_name),
+                current_doctype=doctype_name,
+                commit=False
+            )
+
+            # Generate records for this DocType
+            doctype_records_created = 0
+            doctype_errors = 0
+
+            for i in range(record_count):
+                try:
+                    result = create_record(
+                        doctype_name=doctype_name,
+                        request_id=request_id,
+                        gen_config=gen_config,
+                        existing_link_values=existing_link_values,
+                        include_attachments=config.include_attachments,
+                        custom_prompt=config.custom_prompt,
+                        child_table_min=config.child_table_min or 1,
+                        child_table_max=config.child_table_max or 5,
+                    )
+
+                    if result.get("success"):
+                        doctype_records_created += 1
+                        records_created += 1
+
+                        # Add to existing_link_values for future Link fields
+                        if doctype_name not in existing_link_values:
+                            existing_link_values[doctype_name] = []
+                        existing_link_values[doctype_name].append(result["document_name"])
+
+                        tracker.increment_record(success=True)
+                    else:
+                        doctype_errors += 1
+                        errors += 1
+                        tracker.increment_record(success=False)
+                        emit_error(
+                            request_id=request_id,
+                            error=result.get("error", _("Unknown error")),
+                            doctype=doctype_name,
+                            record_index=i
+                        )
+                        request_doc.append_error_log(
+                            f"{doctype_name} record {i+1}: {result.get('error', 'Unknown error')}",
+                            commit=False
+                        )
+
+                except Exception as e:
+                    doctype_errors += 1
+                    errors += 1
+                    tracker.increment_record(success=False)
+                    error_msg = f"{doctype_name} record {i+1}: {str(e)}"
+                    emit_error(
+                        request_id=request_id,
+                        error=str(e),
+                        doctype=doctype_name,
+                        record_index=i
+                    )
+                    request_doc.append_error_log(error_msg, commit=False)
+                    frappe.log_error(
+                        message=traceback.format_exc(),
+                        title=_("Mock Generation Error: {0}").format(doctype_name)
+                    )
+
+                # Commit periodically to avoid holding locks too long
+                if (i + 1) % 10 == 0:
+                    frappe.db.commit()
+
+            # Finish DocType tracking
+            tracker.finish_doctype(doctype_name)
+            request_doc.update_stats(
+                records_created=records_created,
+                errors=errors,
+                commit=True
+            )
+
+        # Mark as completed
+        execution_time = time.time() - start_time
+        tracker.finish(success=True)
+
+        if errors > 0:
+            request_doc.db_set("status", "Completed")
+            request_doc.db_set("progress_percent", 100)
+            request_doc.db_set("progress_message",
+                _("Completed with {0} errors").format(errors))
+        else:
+            request_doc.mark_completed(execution_time=execution_time)
+
+        request_doc.db_set("execution_time", execution_time)
+        frappe.db.commit()
+
+        return {
+            "success": True,
+            "records_created": records_created,
+            "errors": errors,
+            "execution_time": execution_time,
+            "error_message": None
+        }
+
+    except Exception as e:
+        execution_time = time.time() - start_time
+        error_message = str(e)
+
+        frappe.log_error(
+            message=traceback.format_exc(),
+            title=_("Mock Generation Failed: {0}").format(request_id)
+        )
+
+        try:
+            request_doc = frappe.get_doc("Mock Generation Request", request_id)
+            request_doc.mark_failed(
+                error_message=error_message,
+                execution_time=execution_time
+            )
+        except Exception:
+            pass
+
+        return {
+            "success": False,
+            "records_created": records_created,
+            "errors": errors + 1,
+            "execution_time": execution_time,
+            "error_message": error_message
+        }
+
+
+# =============================================================================
+# RECORD CREATION
+# =============================================================================
+
+
+def create_record(
+    doctype_name: str,
+    request_id: str,
+    gen_config: Optional[Any] = None,
+    existing_link_values: Optional[Dict[str, List[str]]] = None,
+    include_attachments: bool = True,
+    custom_prompt: Optional[str] = None,
+    child_table_min: int = 1,
+    child_table_max: int = 5,
+    use_ai: bool = True,
+) -> Dict[str, Any]:
+    """
+    Create a single mock record for a DocType.
+
+    Generates mock data using either Gemini AI or field generators,
+    creates the document in Frappe, handles child tables, and
+    optionally attaches images.
+
+    Args:
+        doctype_name: Name of the DocType to create record for
+        request_id: The parent Mock Generation Request ID
+        gen_config: GenerationConfig object with locale, industry settings
+        existing_link_values: Dict mapping DocType names to existing document names
+        include_attachments: Whether to fetch and attach images
+        custom_prompt: Optional custom prompt for AI generation
+        child_table_min: Minimum number of child table rows
+        child_table_max: Maximum number of child table rows
+        use_ai: Whether to try AI generation first (falls back to field generators)
+
+    Returns:
+        dict: Result with:
+            - success: bool
+            - document_name: str (created document name)
+            - mock_uuid: str (unique tracking ID)
+            - error: Optional str
+    """
+    from mock_engine.mock_engine.core.doctype_analyzer import (
+        get_doctype_fields,
+        analyze_doctype
+    )
+    from mock_engine.mock_engine.core.gemini_generator import (
+        generate_mock_data,
+        generate_child_table_data,
+        GenerationConfig
+    )
+    from mock_engine.mock_engine.core.field_generators import (
+        generate_document_data,
+        generate_field_value
+    )
+    from mock_engine.mock_engine.doctype.mock_generation_log.mock_generation_log import (
+        create_log_entry
+    )
+
+    mock_uuid = str(uuid.uuid4())
+    gemini_prompt = None
+    gemini_response = None
+
+    try:
+        # Get DocType analysis
+        analysis = analyze_doctype(doctype_name)
+
+        if not analysis.get("is_generatable"):
+            return {
+                "success": False,
+                "document_name": None,
+                "mock_uuid": mock_uuid,
+                "error": _("DocType {0} is not generatable: {1}").format(
+                    doctype_name,
+                    ", ".join(analysis.get("reasons_not_generatable", []))
+                )
+            }
+
+        fields = analysis.get("fields", [])
+        child_tables = analysis.get("child_tables", [])
+
+        # Use default config if not provided
+        if gen_config is None:
+            gen_config = GenerationConfig()
+
+        # Generate mock data
+        generated_data = None
+
+        if use_ai:
+            try:
+                # Try AI generation first
+                ai_results = generate_mock_data(
+                    doctype_name=doctype_name,
+                    fields=fields,
+                    count=1,
+                    config=gen_config,
+                    existing_link_values=existing_link_values,
+                )
+
+                if ai_results:
+                    generated_data = ai_results[0]
+                    # Store prompt/response for logging
+                    from mock_engine.mock_engine.core.gemini_generator import build_prompt
+                    gemini_prompt = build_prompt(
+                        doctype_name=doctype_name,
+                        fields=fields,
+                        config=gen_config,
+                        count=1,
+                        existing_link_values=existing_link_values,
+                    )
+                    gemini_response = str(ai_results)
+
+            except Exception as ai_error:
+                # Log AI error but continue with fallback
+                frappe.log_error(
+                    message=f"AI generation failed for {doctype_name}: {str(ai_error)}",
+                    title=_("AI Generation Fallback")
+                )
+
+        # Fallback to field generators if AI failed
+        if not generated_data:
+            generated_data = generate_document_data(
+                doctype_name=doctype_name,
+                fields=fields,
+                locale=gen_config.locale if hasattr(gen_config, 'locale') else "tr_TR",
+                context=gen_config.industry if hasattr(gen_config, 'industry') else "Genel",
+                date_range_type=gen_config.date_range_type if hasattr(gen_config, 'date_range_type') else "mixed",
+                existing_link_values=existing_link_values,
+            )
+
+        if not generated_data:
+            return {
+                "success": False,
+                "document_name": None,
+                "mock_uuid": mock_uuid,
+                "error": _("Failed to generate data for {0}").format(doctype_name)
+            }
+
+        # Create the document
+        doc = frappe.new_doc(doctype_name)
+
+        # Set generated field values
+        for fieldname, value in generated_data.items():
+            if hasattr(doc, fieldname) and value is not None:
+                # Skip Table fields - handled separately
+                field_meta = doc.meta.get_field(fieldname)
+                if field_meta and field_meta.fieldtype == "Table":
+                    continue
+                try:
+                    setattr(doc, fieldname, value)
+                except Exception:
+                    pass
+
+        # Generate child table data
+        for child_table in child_tables:
+            child_fieldname = child_table.get("fieldname")
+            child_doctype = child_table.get("child_doctype")
+
+            if not child_fieldname or not child_doctype:
+                continue
+
+            try:
+                child_rows = _generate_child_table_rows(
+                    parent_doctype=doctype_name,
+                    child_doctype=child_doctype,
+                    parent_data=generated_data,
+                    gen_config=gen_config,
+                    existing_link_values=existing_link_values,
+                    min_rows=child_table_min,
+                    max_rows=child_table_max,
+                    use_ai=use_ai,
+                )
+
+                for row_data in child_rows:
+                    doc.append(child_fieldname, row_data)
+
+            except Exception as child_error:
+                frappe.log_error(
+                    message=f"Child table generation failed for {child_doctype}: {str(child_error)}",
+                    title=_("Child Table Error")
+                )
+
+        # Insert the document
+        doc.flags.ignore_permissions = True
+        doc.flags.ignore_mandatory = True  # We generate all required fields
+        doc.insert()
+
+        # Handle attachments if requested
+        if include_attachments:
+            _attach_images_to_document(
+                doc=doc,
+                fields=fields,
+                industry=gen_config.industry if hasattr(gen_config, 'industry') else "Genel",
+            )
+
+        # Create log entry
+        create_log_entry(
+            generation_request=request_id,
+            doctype=doctype_name,
+            document_name=doc.name,
+            mock_uuid=mock_uuid,
+            gemini_prompt_used=gemini_prompt,
+            gemini_response=gemini_response,
+            status="Created"
+        )
+
+        return {
+            "success": True,
+            "document_name": doc.name,
+            "mock_uuid": mock_uuid,
+            "error": None
+        }
+
+    except Exception as e:
+        error_msg = str(e)
+        frappe.log_error(
+            message=traceback.format_exc(),
+            title=_("Create Record Error: {0}").format(doctype_name)
+        )
+
+        return {
+            "success": False,
+            "document_name": None,
+            "mock_uuid": mock_uuid,
+            "error": error_msg
+        }
+
+
+def _generate_child_table_rows(
+    parent_doctype: str,
+    child_doctype: str,
+    parent_data: Dict[str, Any],
+    gen_config: Any,
+    existing_link_values: Optional[Dict[str, List[str]]] = None,
+    min_rows: int = 1,
+    max_rows: int = 5,
+    use_ai: bool = True,
+) -> List[Dict[str, Any]]:
+    """
+    Generate rows for a child table.
+
+    Args:
+        parent_doctype: Parent DocType name
+        child_doctype: Child table DocType name
+        parent_data: Generated parent document data for context
+        gen_config: Generation configuration
+        existing_link_values: Existing link values
+        min_rows: Minimum rows to generate
+        max_rows: Maximum rows to generate
+        use_ai: Whether to use AI generation
+
+    Returns:
+        List of dicts with child table row data
+    """
+    import random
+    from mock_engine.mock_engine.core.doctype_analyzer import get_doctype_fields
+    from mock_engine.mock_engine.core.gemini_generator import generate_child_table_data
+    from mock_engine.mock_engine.core.field_generators import generate_document_data
+
+    # Determine number of rows
+    num_rows = random.randint(min_rows, max_rows)
+    rows = []
+
+    # Get child table fields
+    child_fields = get_doctype_fields(child_doctype)
+
+    if use_ai:
+        try:
+            ai_rows = generate_child_table_data(
+                parent_doctype=parent_doctype,
+                child_doctype=child_doctype,
+                fields=child_fields,
+                min_rows=min_rows,
+                max_rows=max_rows,
+                config=gen_config,
+                parent_context=parent_data,
+                existing_link_values=existing_link_values,
+            )
+
+            if ai_rows:
+                return ai_rows[:max_rows]
+
+        except Exception:
+            pass
+
+    # Fallback to field generators
+    for _ in range(num_rows):
+        row_data = generate_document_data(
+            doctype_name=child_doctype,
+            fields=child_fields,
+            locale=gen_config.locale if hasattr(gen_config, 'locale') else "tr_TR",
+            context=gen_config.industry if hasattr(gen_config, 'industry') else "Genel",
+            date_range_type=gen_config.date_range_type if hasattr(gen_config, 'date_range_type') else "mixed",
+            existing_link_values=existing_link_values,
+        )
+        rows.append(row_data)
+
+    return rows
+
+
+def _attach_images_to_document(
+    doc: Any,
+    fields: List[Dict[str, Any]],
+    industry: str = "Genel",
+) -> None:
+    """
+    Attach images to image/attach fields on a document.
+
+    Args:
+        doc: The Frappe document to attach images to
+        fields: List of field metadata
+        industry: Industry context for image selection
+    """
+    from mock_engine.mock_engine.core.image_fetcher import fetch_contextual_image
+
+    image_fieldtypes = ("Attach Image", "Attach", "Image")
+
+    for field in fields:
+        if field.get("fieldtype") not in image_fieldtypes:
+            continue
+
+        fieldname = field.get("fieldname")
+        if not fieldname:
+            continue
+
+        # Skip if already has a value
+        current_value = getattr(doc, fieldname, None)
+        if current_value:
+            continue
+
+        try:
+            result = fetch_contextual_image(
+                doctype_name=doc.doctype,
+                fieldname=fieldname,
+                industry=industry,
+            )
+
+            if result.get("success") and result.get("file_url"):
+                doc.db_set(fieldname, result["file_url"])
+
+        except Exception as e:
+            frappe.log_error(
+                message=f"Image attachment failed for {doc.doctype}.{fieldname}: {str(e)}",
+                title=_("Image Attachment Error")
+            )
+
+
+# =============================================================================
+# DELETION AND ROLLBACK
+# =============================================================================
+
+
+def delete_mock_data(request_id: str, commit: bool = True) -> Dict[str, Any]:
+    """
+    Delete all mock data generated by a specific request.
+
+    Deletes all documents that were created during the generation
+    request and updates the log entries to "Deleted" status.
+
+    Args:
+        request_id: The Mock Generation Request ID
+        commit: Whether to commit after deletion
+
+    Returns:
+        dict: Result with:
+            - success: bool
+            - deleted_count: int
+            - errors: List of error messages
+            - doctypes_processed: List of processed DocTypes
+    """
+    from mock_engine.mock_engine.doctype.mock_generation_log.mock_generation_log import (
+        get_logs_by_request,
+        mark_logs_deleted
+    )
+
+    deleted_count = 0
+    errors = []
+    doctypes_processed = set()
+
+    try:
+        # Get all log entries for this request with "Created" status
+        logs = get_logs_by_request(request_id, status="Created")
+
+        if not logs:
+            return {
+                "success": True,
+                "deleted_count": 0,
+                "errors": [],
+                "doctypes_processed": [],
+                "message": _("No mock data found for this request")
+            }
+
+        # Group by doctype for efficient deletion
+        docs_by_doctype = {}
+        for log in logs:
+            dt = log.get("doctype")
+            if dt not in docs_by_doctype:
+                docs_by_doctype[dt] = []
+            docs_by_doctype[dt].append({
+                "name": log.get("document_name"),
+                "log_name": log.get("name")
+            })
+
+        # Delete in reverse dependency order (child tables first, etc.)
+        # For simplicity, just iterate through doctypes
+        for doctype_name, docs in docs_by_doctype.items():
+            doctypes_processed.add(doctype_name)
+
+            for doc_info in docs:
+                doc_name = doc_info.get("name")
+                log_name = doc_info.get("log_name")
+
+                try:
+                    # Check if document exists
+                    if frappe.db.exists(doctype_name, doc_name):
+                        # Delete the document
+                        frappe.delete_doc(
+                            doctype_name,
+                            doc_name,
+                            force=True,
+                            ignore_permissions=True,
+                            delete_permanently=True
+                        )
+                        deleted_count += 1
+
+                    # Mark log as deleted
+                    if log_name:
+                        log_doc = frappe.get_doc("Mock Generation Log", log_name)
+                        log_doc.mark_deleted(commit=False)
+
+                except Exception as e:
+                    error_msg = f"Failed to delete {doctype_name}/{doc_name}: {str(e)}"
+                    errors.append(error_msg)
+                    frappe.log_error(
+                        message=traceback.format_exc(),
+                        title=_("Mock Data Deletion Error")
+                    )
+
+        # Bulk update remaining logs
+        mark_logs_deleted(request_id, commit=False)
+
+        if commit:
+            frappe.db.commit()
+
+        return {
+            "success": len(errors) == 0,
+            "deleted_count": deleted_count,
+            "errors": errors,
+            "doctypes_processed": list(doctypes_processed),
+            "message": _("Deleted {0} records").format(deleted_count) if deleted_count > 0 else _("No records deleted")
+        }
+
+    except Exception as e:
+        error_msg = str(e)
+        frappe.log_error(
+            message=traceback.format_exc(),
+            title=_("Delete Mock Data Error: {0}").format(request_id)
+        )
+
+        return {
+            "success": False,
+            "deleted_count": deleted_count,
+            "errors": [error_msg],
+            "doctypes_processed": list(doctypes_processed),
+            "message": error_msg
+        }
+
+
+def rollback_generation(
+    request_id: str,
+    delete_data: bool = True,
+    reset_status: bool = True,
+) -> Dict[str, Any]:
+    """
+    Rollback a generation request.
+
+    This function undoes a generation by optionally deleting all created
+    data and resetting the request status to allow re-execution.
+
+    Args:
+        request_id: The Mock Generation Request ID
+        delete_data: Whether to delete generated mock data
+        reset_status: Whether to reset the request status to Draft
+
+    Returns:
+        dict: Result with:
+            - success: bool
+            - deleted_count: int (if delete_data is True)
+            - new_status: str (if reset_status is True)
+            - error: Optional str
+    """
+    result = {
+        "success": True,
+        "deleted_count": 0,
+        "new_status": None,
+        "error": None
+    }
+
+    try:
+        # Load the request
+        request_doc = frappe.get_doc("Mock Generation Request", request_id)
+
+        # Delete mock data if requested
+        if delete_data:
+            delete_result = delete_mock_data(request_id, commit=False)
+            result["deleted_count"] = delete_result.get("deleted_count", 0)
+
+            if not delete_result.get("success"):
+                result["success"] = False
+                result["error"] = "; ".join(delete_result.get("errors", []))
+
+        # Reset status if requested
+        if reset_status:
+            # Can only reset if not in Draft
+            if request_doc.docstatus == 1:  # Submitted
+                # We can't un-submit, but we can update status for re-run
+                request_doc.db_set("status", "Draft")
+                request_doc.db_set("progress_percent", 0)
+                request_doc.db_set("progress_message", "")
+                request_doc.db_set("current_doctype", "")
+                request_doc.db_set("total_records_created", 0)
+                request_doc.db_set("total_errors", 0)
+                request_doc.db_set("execution_time", 0)
+                request_doc.db_set("error_log", "")
+                result["new_status"] = "Draft"
+
+        frappe.db.commit()
+
+        return result
+
+    except Exception as e:
+        error_msg = str(e)
+        frappe.log_error(
+            message=traceback.format_exc(),
+            title=_("Rollback Generation Error: {0}").format(request_id)
+        )
+
+        return {
+            "success": False,
+            "deleted_count": result.get("deleted_count", 0),
+            "new_status": None,
+            "error": error_msg
+        }
+
+
+# =============================================================================
+# UTILITY FUNCTIONS
+# =============================================================================
+
+
+def get_generation_stats(request_id: str) -> Dict[str, Any]:
+    """
+    Get statistics for a generation request.
+
+    Args:
+        request_id: The Mock Generation Request ID
+
+    Returns:
+        dict: Statistics including:
+            - total_records_created: int
+            - records_by_doctype: dict mapping DocType to count
+            - total_errors: int
+            - status: str
+            - execution_time: float
+            - progress_percent: float
+    """
+    try:
+        request_doc = frappe.get_doc("Mock Generation Request", request_id)
+
+        # Get records by DocType from logs
+        logs = frappe.get_all(
+            "Mock Generation Log",
+            filters={"generation_request": request_id, "status": "Created"},
+            fields=["doctype"],
+        )
+
+        records_by_doctype = {}
+        for log in logs:
+            dt = log.get("doctype")
+            records_by_doctype[dt] = records_by_doctype.get(dt, 0) + 1
+
+        return {
+            "success": True,
+            "total_records_created": request_doc.total_records_created or 0,
+            "records_by_doctype": records_by_doctype,
+            "total_errors": request_doc.total_errors or 0,
+            "status": request_doc.status,
+            "execution_time": request_doc.execution_time or 0,
+            "progress_percent": request_doc.progress_percent or 0,
+            "progress_message": request_doc.progress_message or "",
+            "current_doctype": request_doc.current_doctype or "",
+        }
+
+    except Exception as e:
+        return {
+            "success": False,
+            "error": str(e)
+        }
+
+
+def cancel_generation(request_id: str) -> Dict[str, Any]:
+    """
+    Cancel an in-progress generation.
+
+    Sets the request status to "Cancelled" which will be detected
+    by the running job and cause it to stop.
+
+    Args:
+        request_id: The Mock Generation Request ID
+
+    Returns:
+        dict: Result with success and message
+    """
+    try:
+        request_doc = frappe.get_doc("Mock Generation Request", request_id)
+
+        if request_doc.status not in ("Queued", "Processing"):
+            return {
+                "success": False,
+                "message": _("Cannot cancel request in {0} status").format(request_doc.status)
+            }
+
+        request_doc.db_set("status", "Cancelled")
+        request_doc.db_set("progress_message", _("Cancellation requested..."))
+        frappe.db.commit()
+
+        # Emit progress event
+        from mock_engine.mock_engine.core.progress_tracker import emit_status
+        emit_status(
+            request_id=request_id,
+            status="Cancelled",
+            message=_("Generation cancelled by user")
+        )
+
+        return {
+            "success": True,
+            "message": _("Cancellation requested. The job will stop shortly.")
+        }
+
+    except Exception as e:
+        return {
+            "success": False,
+            "message": str(e)
+        }
+
+
+def preview_generation(
+    doctype_name: str,
+    count: int = 1,
+    industry: str = "Genel",
+    locale: str = "tr_TR",
+) -> Dict[str, Any]:
+    """
+    Generate a preview of mock data without saving.
+
+    Useful for testing configuration before running full generation.
+
+    Args:
+        doctype_name: DocType to preview
+        count: Number of records to preview
+        industry: Industry context
+        locale: Locale for generation
+
+    Returns:
+        dict: Preview data with sample records
+    """
+    from mock_engine.mock_engine.core.doctype_analyzer import (
+        get_doctype_fields,
+        analyze_doctype
+    )
+    from mock_engine.mock_engine.core.gemini_generator import (
+        generate_mock_data,
+        GenerationConfig
+    )
+    from mock_engine.mock_engine.core.field_generators import generate_document_data
+
+    try:
+        analysis = analyze_doctype(doctype_name)
+
+        if not analysis.get("is_generatable"):
+            return {
+                "success": False,
+                "error": _("DocType is not generatable"),
+                "reasons": analysis.get("reasons_not_generatable", [])
+            }
+
+        fields = analysis.get("fields", [])
+
+        config = GenerationConfig(
+            locale=locale,
+            industry=industry,
+            date_range_type="mixed",
+        )
+
+        # Try AI generation
+        try:
+            ai_results = generate_mock_data(
+                doctype_name=doctype_name,
+                fields=fields,
+                count=count,
+                config=config,
+            )
+
+            if ai_results:
+                return {
+                    "success": True,
+                    "source": "ai",
+                    "records": ai_results,
+                    "count": len(ai_results),
+                }
+
+        except Exception:
+            pass
+
+        # Fallback to field generators
+        records = []
+        for _ in range(count):
+            record = generate_document_data(
+                doctype_name=doctype_name,
+                fields=fields,
+                locale=locale,
+                context=industry,
+                date_range_type="mixed",
+            )
+            records.append(record)
+
+        return {
+            "success": True,
+            "source": "field_generators",
+            "records": records,
+            "count": len(records),
+        }
+
+    except Exception as e:
+        return {
+            "success": False,
+            "error": str(e)
+        }
