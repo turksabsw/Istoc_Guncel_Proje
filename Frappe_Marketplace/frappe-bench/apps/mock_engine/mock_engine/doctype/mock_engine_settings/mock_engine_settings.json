@@ -1,0 +1,137 @@
+{
+  "actions": [],
+  "allow_rename": 0,
+  "creation": "2026-01-16 00:00:00.000000",
+  "doctype": "DocType",
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "api_keys_section",
+    "gemini_api_key",
+    "unsplash_access_key",
+    "defaults_section",
+    "default_locale",
+    "default_industry",
+    "column_break_defaults",
+    "batch_size",
+    "rate_limit_delay",
+    "exclusions_section",
+    "excluded_apps",
+    "excluded_doctypes"
+  ],
+  "fields": [
+    {
+      "fieldname": "api_keys_section",
+      "fieldtype": "Section Break",
+      "label": "API Keys"
+    },
+    {
+      "description": "Google Gemini API key for AI-powered data generation",
+      "fieldname": "gemini_api_key",
+      "fieldtype": "Password",
+      "label": "Gemini API Key",
+      "reqd": 1
+    },
+    {
+      "description": "Unsplash API access key for fetching contextual images (optional)",
+      "fieldname": "unsplash_access_key",
+      "fieldtype": "Password",
+      "label": "Unsplash Access Key"
+    },
+    {
+      "fieldname": "defaults_section",
+      "fieldtype": "Section Break",
+      "label": "Default Settings"
+    },
+    {
+      "default": "tr_TR",
+      "description": "Default locale for generated data",
+      "fieldname": "default_locale",
+      "fieldtype": "Select",
+      "label": "Default Locale",
+      "options": "tr_TR\nen_US"
+    },
+    {
+      "default": "Genel",
+      "description": "Default industry context for data generation",
+      "fieldname": "default_industry",
+      "fieldtype": "Select",
+      "label": "Default Industry",
+      "options": "Genel\nRestoran\nGiyim\nKuafor\nInsaat\nSaglik\nTeknoloji\nEgitim\nFinans\nLojistik"
+    },
+    {
+      "fieldname": "column_break_defaults",
+      "fieldtype": "Column Break"
+    },
+    {
+      "default": "10",
+      "description": "Number of records to generate per batch",
+      "fieldname": "batch_size",
+      "fieldtype": "Int",
+      "label": "Batch Size"
+    },
+    {
+      "default": "0.5",
+      "description": "Delay between API calls in seconds (for rate limiting)",
+      "fieldname": "rate_limit_delay",
+      "fieldtype": "Float",
+      "label": "Rate Limit Delay (seconds)"
+    },
+    {
+      "fieldname": "exclusions_section",
+      "fieldtype": "Section Break",
+      "label": "Exclusions"
+    },
+    {
+      "description": "Apps to exclude from mock data generation",
+      "fieldname": "excluded_apps",
+      "fieldtype": "Table",
+      "label": "Excluded Apps",
+      "options": "Mock Engine Excluded App"
+    },
+    {
+      "description": "DocTypes to exclude from mock data generation",
+      "fieldname": "excluded_doctypes",
+      "fieldtype": "Table",
+      "label": "Excluded DocTypes",
+      "options": "Mock Engine Excluded DocType"
+    }
+  ],
+  "hide_toolbar": 0,
+  "index_web_pages_for_search": 0,
+  "issingle": 1,
+  "istable": 0,
+  "links": [],
+  "modified": "2026-01-16 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "Mock Engine",
+  "name": "Mock Engine Settings",
+  "naming_rule": "Expression",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "print": 1,
+      "read": 1,
+      "role": "System Manager",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "print": 1,
+      "read": 1,
+      "role": "Administrator",
+      "share": 1,
+      "write": 1
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": [],
+  "track_changes": 1
+}
