@@ -11,6 +11,21 @@ app_version = "0.0.1"
 # Required Apps
 required_apps = ["frappe"]
 
+# Fixtures
+# --------
+# Fixtures are data records exported from the database as JSON and loaded during
+# app installation. Order matters - parent DocTypes should be loaded before children.
+fixtures = [
+    # {
+    #     "doctype": "Mock Engine Settings",
+    # },
+]
+
+# Module Definitions
+# ------------------
+# Define the modules that will be created in this app.
+# Modules provide groupings for DocTypes in the Frappe Desk.
+
 # Includes in <head>
 # ------------------
 
