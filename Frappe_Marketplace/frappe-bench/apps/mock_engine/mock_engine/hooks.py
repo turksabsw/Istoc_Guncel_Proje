@@ -16,9 +16,39 @@ required_apps = ["frappe"]
 # Fixtures are data records exported from the database as JSON and loaded during
 # app installation. Order matters - parent DocTypes should be loaded before children.
 fixtures = [
-    # {
-    #     "doctype": "Mock Engine Settings",
-    # },
+    {
+        "doctype": "Mock Generation Log",
+        "filters": [["status", "=", "Created"]]
+    },
+]
+
+# Default Excluded DocTypes
+# -------------------------
+# These system DocTypes should not have mock data generated for them.
+# This list is used by the install script to populate the Mock Engine Settings.
+default_excluded_doctypes = [
+    "User", "Role", "Role Profile", "User Permission",
+    "DocType", "DocField", "DocPerm", "Custom Field", "Property Setter",
+    "Module Def", "Workspace", "Page", "Report", "Print Format",
+    "Web Page", "Website Settings", "System Settings",
+    "Email Account", "Email Domain", "Notification",
+    "Scheduled Job Type", "Error Log", "Activity Log",
+    "Version", "Comment", "Communication", "File", "Translation",
+    "Prepared Report", "Webhook", "Webhook Request Log",
+    "Server Script", "Client Script", "Custom DocPerm",
+    "Number Card", "Dashboard", "Dashboard Chart",
+    "Letter Head", "Email Template", "Address Template",
+    "ToDo", "Event", "Session Default Settings",
+    "Mock Engine Settings", "Mock Engine Excluded App",
+    "Mock Engine Excluded DocType", "Mock DocType Config",
+    "Mock Generation Request", "Mock Generation Log"
+]
+
+# Default Excluded Apps
+# ---------------------
+# These system apps should not have mock data generated for them.
+default_excluded_apps = [
+    "frappe"
 ]
 
 # Module Definitions
@@ -87,8 +117,8 @@ fixtures = [
 # Installation
 # ------------
 
-# before_install = "mock_engine.install.before_install"
-# after_install = "mock_engine.install.after_install"
+# before_install = "mock_engine.mock_engine.install.before_install"
+after_install = "mock_engine.mock_engine.install.after_install"
 
 # Uninstallation
 # ------------
@@ -137,23 +167,14 @@ fixtures = [
 # Scheduled Tasks
 # ---------------
 
-# scheduler_events = {
-#     "all": [
-#         "mock_engine.tasks.all"
-#     ],
-#     "daily": [
-#         "mock_engine.tasks.daily"
-#     ],
-#     "hourly": [
-#         "mock_engine.tasks.hourly"
-#     ],
-#     "weekly": [
-#         "mock_engine.tasks.weekly"
-#     ],
-#     "monthly": [
-#         "mock_engine.tasks.monthly"
-#     ],
-# }
+scheduler_events = {
+    "daily": [
+        "mock_engine.mock_engine.tasks.cleanup_old_generation_logs"
+    ],
+    "weekly": [
+        "mock_engine.mock_engine.tasks.cleanup_orphan_logs"
+    ],
+}
 
 # Testing
 # -------
