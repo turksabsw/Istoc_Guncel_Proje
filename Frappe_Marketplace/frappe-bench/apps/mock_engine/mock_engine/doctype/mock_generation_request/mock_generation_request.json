@@ -10,15 +10,6 @@
     "request_info_section",
     "status",
     "target_app",
-    "industry_context",
-    "column_break_request",
-    "locale",
-    "date_range_type",
-    "date_range_section",
-    "date_range_start",
-    "date_range_end",
-    "doctype_configs_section",
-    "doctype_configs",
     "progress_section",
     "progress_percent",
     "progress_message",
@@ -59,65 +50,6 @@
       "in_standard_filter": 1,
       "label": "Target App",
       "reqd": 1
-    },
-    {
-      "description": "Industry context for generating contextually appropriate data",
-      "fieldname": "industry_context",
-      "fieldtype": "Select",
-      "in_list_view": 1,
-      "label": "Industry Context",
-      "options": "Genel\nRestoran\nGiyim\nKuafor\nInsaat\nSaglik\nTeknoloji\nEgitim\nFinans\nLojistik",
-      "reqd": 1
-    },
-    {
-      "fieldname": "column_break_request",
-      "fieldtype": "Column Break"
-    },
-    {
-      "default": "tr_TR",
-      "description": "Locale for generated data (names, addresses, phone numbers)",
-      "fieldname": "locale",
-      "fieldtype": "Select",
-      "label": "Locale",
-      "options": "tr_TR\nen_US"
-    },
-    {
-      "default": "Karisik",
-      "description": "Date generation strategy for date fields",
-      "fieldname": "date_range_type",
-      "fieldtype": "Select",
-      "label": "Date Range Type",
-      "options": "Gecmis\nSimdiki\nGelecek\nKarisik"
-    },
-    {
-      "collapsible": 1,
-      "fieldname": "date_range_section",
-      "fieldtype": "Section Break",
-      "label": "Date Range (Optional)"
-    },
-    {
-      "description": "Optional start date for date field generation",
-      "fieldname": "date_range_start",
-      "fieldtype": "Date",
-      "label": "Date Range Start"
-    },
-    {
-      "description": "Optional end date for date field generation",
-      "fieldname": "date_range_end",
-      "fieldtype": "Date",
-      "label": "Date Range End"
-    },
-    {
-      "fieldname": "doctype_configs_section",
-      "fieldtype": "Section Break",
-      "label": "DocType Configurations"
-    },
-    {
-      "description": "Configure which DocTypes to generate and their settings",
-      "fieldname": "doctype_configs",
-      "fieldtype": "Table",
-      "label": "DocType Configs",
-      "options": "Mock DocType Config"
     },
     {
       "fieldname": "progress_section",
@@ -220,7 +152,7 @@
   "is_submittable": 1,
   "istable": 0,
   "links": [],
-  "modified": "2026-01-16 00:00:00.000000",
+  "modified": "2026-01-22 18:00:00.000000",
   "modified_by": "Administrator",
   "module": "Mock Engine",
   "name": "Mock Generation Request",
@@ -259,7 +191,7 @@
     }
   ],
   "quick_entry": 0,
-  "search_fields": "target_app, status, industry_context",
+  "search_fields": "target_app, status",
   "show_name_in_global_search": 1,
   "sort_field": "modified",
   "sort_order": "DESC",
