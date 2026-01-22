@@ -1,10 +1,36 @@
 # Copyright (c) 2026, Mock Engine and contributors
 # For license information, please see license.txt
 
+import json
 import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.utils import now_datetime
+
+
+def get_settings():
+    """
+    Get the Mock Engine Settings singleton.
+
+    Returns:
+        MockEngineSettings: The settings document
+    """
+    return frappe.get_single("Mock Engine Settings")
+
+
+def get_settings_value(field_name, default=None):
+    """
+    Get a value from Mock Engine Settings.
+
+    Args:
+        field_name: The field name to retrieve
+        default: Default value if field is not set
+
+    Returns:
+        The field value or default
+    """
+    settings = get_settings()
+    return getattr(settings, field_name, default) or default
 
 
 class MockGenerationRequest(Document):
@@ -18,38 +44,20 @@ class MockGenerationRequest(Document):
     - Completed: Generation finished successfully
     - Failed: Generation encountered errors
     - Cancelled: Request was cancelled
+
+    Note: Configuration settings (locale, industry, date ranges, etc.) are now
+    stored in Mock Engine Settings singleton. This DocType only tracks runtime
+    state and progress.
     """
 
     def validate(self):
         """Validate the request before saving."""
         self.validate_target_app()
-        self.validate_date_range()
-        self.validate_doctype_configs()
 
     def validate_target_app(self):
         """Ensure target app is provided."""
         if not self.target_app:
             frappe.throw(_("Target App is required"))
-
-    def validate_date_range(self):
-        """Validate date range if both dates are provided."""
-        if self.date_range_start and self.date_range_end:
-            if self.date_range_start > self.date_range_end:
-                frappe.throw(_("Date Range Start cannot be after Date Range End"))
-
-    def validate_doctype_configs(self):
-        """Validate DocType configurations."""
-        if self.doctype_configs:
-            for config in self.doctype_configs:
-                if config.record_count and config.record_count < 0:
-                    frappe.throw(_("Record count cannot be negative for {0}").format(
-                        config.doctype_link
-                    ))
-                if config.child_table_min and config.child_table_max:
-                    if config.child_table_min > config.child_table_max:
-                        frappe.throw(_("Child table min cannot be greater than max for {0}").format(
-                            config.doctype_link
-                        ))
 
     def before_submit(self):
         """Prepare the request for submission."""
@@ -210,23 +218,80 @@ class MockGenerationRequest(Document):
         if commit:
             frappe.db.commit()
 
-    def get_enabled_doctype_configs(self):
+    def get_doctype_configs(self):
         """
-        Get list of enabled DocType configurations.
+        Get DocType configurations from Mock Engine Settings.
+
+        The configurations are stored as JSON in the Settings singleton.
+        Format: [{"doctype": "Customer", "record_count": 10, "enabled": true}, ...]
 
         Returns:
-            list: List of enabled Mock DocType Config rows
+            list: List of DocType configuration dictionaries
         """
-        return [config for config in self.doctype_configs if config.enabled]
+        settings = get_settings()
+        doctype_configs = settings.doctype_configs or "[]"
+
+        try:
+            if isinstance(doctype_configs, str):
+                configs = json.loads(doctype_configs)
+            else:
+                configs = doctype_configs
+            return configs if isinstance(configs, list) else []
+        except (json.JSONDecodeError, TypeError):
+            return []
+
+    def get_enabled_doctype_configs(self):
+        """
+        Get list of enabled DocType configurations from Settings.
+
+        Returns:
+            list: List of enabled DocType config dictionaries
+        """
+        return [config for config in self.get_doctype_configs() if config.get("enabled", True)]
 
     def get_total_records_to_generate(self):
         """
         Calculate total number of records to generate.
 
+        Uses configurations from Mock Engine Settings. If no specific configs,
+        falls back to the default_record_count from Settings.
+
         Returns:
             int: Total records to generate across all enabled DocTypes
         """
+        enabled_configs = self.get_enabled_doctype_configs()
+
+        if not enabled_configs:
+            # No specific configs - use default from settings
+            return get_settings_value("default_record_count", 10)
+
         total = 0
-        for config in self.get_enabled_doctype_configs():
-            total += config.record_count or 0
+        for config in enabled_configs:
+            total += config.get("record_count", 0) or get_settings_value("default_record_count", 10)
         return total
+
+    def get_generation_settings(self):
+        """
+        Get all generation-related settings from Mock Engine Settings.
+
+        Returns a dictionary with all settings needed for mock data generation.
+
+        Returns:
+            dict: Dictionary containing generation settings
+        """
+        settings = get_settings()
+        return {
+            "locale": getattr(settings, "default_locale", "tr_TR") or "tr_TR",
+            "industry": getattr(settings, "default_industry", "Genel") or "Genel",
+            "date_range_type": getattr(settings, "date_range_type", "last_year") or "last_year",
+            "date_range_start": getattr(settings, "date_range_start", None),
+            "date_range_end": getattr(settings, "date_range_end", None),
+            "generation_strategy": getattr(settings, "generation_strategy", "sequential") or "sequential",
+            "enable_turkish_validation": getattr(settings, "enable_turkish_validation", True),
+            "auto_resolve_links": getattr(settings, "auto_resolve_links", True),
+            "default_record_count": getattr(settings, "default_record_count", 10) or 10,
+            "default_child_table_min": getattr(settings, "default_child_table_min", 1) or 1,
+            "default_child_table_max": getattr(settings, "default_child_table_max", 5) or 5,
+            "batch_size": getattr(settings, "batch_size", 10) or 10,
+            "rate_limit_delay": getattr(settings, "rate_limit_delay", 0.5) or 0.5,
+        }
