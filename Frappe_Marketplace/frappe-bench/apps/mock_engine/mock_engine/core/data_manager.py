@@ -552,6 +552,29 @@ def execute_generation(request_id: str) -> Dict[str, Any]:
 
         generation_order = order_result.get("order", doctype_names)
 
+        # =================================================================
+        # INITIALIZE CIRCULAR DEPENDENCY HANDLER AND LINK RESOLVER
+        # =================================================================
+        # Initialize CircularDependencyHandler for two-pass creation strategy
+        circular_handler = CircularDependencyHandler()
+
+        # Register any detected cycles from the dependency resolver
+        detected_cycles = order_result.get("cycles", [])
+        if detected_cycles:
+            circular_handler.register_cycles_from_resolver(detected_cycles)
+            request_doc.update_progress(
+                percent=0,
+                message=_("Detected {0} circular dependency cycle(s). Using two-pass creation strategy.").format(
+                    len(detected_cycles)
+                ),
+                commit=False
+            )
+
+        # Initialize LinkResolver with a fresh CreatedRecordsCache
+        # This will track all records created during this generation run
+        link_cache = CreatedRecordsCache()
+        link_resolver = LinkResolver(cache=link_cache, fallback_to_database=True)
+
         # Update dependency_order in configs
         for idx, dt_name in enumerate(generation_order):
             if dt_name in config_map:
@@ -611,6 +634,21 @@ def execute_generation(request_id: str) -> Dict[str, Any]:
             doctype_records_created = 0
             doctype_errors = 0
 
+            # =============================================================
+            # PASS 1: Create records (circular Link fields are deferred)
+            # =============================================================
+            # For DocTypes in a cycle, circular Link fields will be NULL
+            # in Pass 1. They will be resolved in Pass 2 after all records
+            # are created.
+            is_in_cycle = circular_handler.is_in_cycle(doctype_name)
+            if is_in_cycle:
+                request_doc.update_progress(
+                    percent=tracker.get_percent(),
+                    message=_("Pass 1: Creating {0} (circular dependency)...").format(doctype_name),
+                    current_doctype=doctype_name,
+                    commit=False
+                )
+
             for i in range(record_count):
                 try:
                     result = create_record(
@@ -622,6 +660,8 @@ def execute_generation(request_id: str) -> Dict[str, Any]:
                         custom_prompt=config.custom_prompt,
                         child_table_min=config.child_table_min or 1,
                         child_table_max=config.child_table_max or 5,
+                        link_resolver=link_resolver,
+                        circular_handler=circular_handler,
                     )
 
                     if result.get("success"):
@@ -677,6 +717,58 @@ def execute_generation(request_id: str) -> Dict[str, Any]:
                 errors=errors,
                 commit=True
             )
+
+        # =================================================================
+        # PASS 2: Apply deferred updates for circular dependencies
+        # =================================================================
+        # After all Pass 1 records are created, resolve circular Link fields
+        # that were left as NULL. Now we have records from all DocTypes in
+        # the cycle, so we can set the proper references.
+        if circular_handler.has_deferred_updates():
+            pending_updates_count = len(circular_handler.deferred_updates)
+            request_doc.update_progress(
+                percent=95,
+                message=_("Pass 2: Resolving {0} circular reference(s)...").format(
+                    pending_updates_count
+                ),
+                commit=True
+            )
+
+            # Apply all deferred updates
+            deferred_result = circular_handler.apply_deferred_updates()
+
+            if deferred_result.get("success"):
+                request_doc.update_progress(
+                    percent=98,
+                    message=_("Pass 2 complete: Updated {0} circular reference(s)").format(
+                        deferred_result.get("updated_count", 0)
+                    ),
+                    commit=True
+                )
+            else:
+                # Log errors but don't fail the entire generation
+                for error in deferred_result.get("errors", []):
+                    errors += 1
+                    request_doc.append_error_log(
+                        f"Pass 2 (circular resolution): {error}",
+                        commit=False
+                    )
+                    emit_error(
+                        request_id=request_id,
+                        error=error,
+                        doctype="Circular Dependency Resolution",
+                        record_index=0
+                    )
+
+                request_doc.update_progress(
+                    percent=98,
+                    message=_("Pass 2 complete with {0} error(s)").format(
+                        len(deferred_result.get("errors", []))
+                    ),
+                    commit=True
+                )
+
+            frappe.db.commit()
 
         # Mark as completed
         execution_time = time.time() - start_time
