@@ -272,8 +272,9 @@
             "command": "cd Frappe_Marketplace/frappe-bench && python -c \"from mock_engine.core.link_resolver import CreatedRecordsCache; cache = CreatedRecordsCache(); cache.add('Customer', 'CUST-001'); print('PASS' if cache.get_random('Customer') == 'CUST-001' else 'FAIL')\"",
             "expected": "PASS"
           },
-          "status": "pending",
-          "notes": "Implement CreatedRecordsCache with add(), get_random(), get_all(), has_records(), clear(), count() methods"
+          "status": "completed",
+          "notes": "Created link_resolver.py with CreatedRecordsCache class and LinkResolver class. CreatedRecordsCache implements: add(), add_many(), get_random(), get_first(), get_last(), get_all(), has_records(), count(), get_doctypes(), clear(), to_dict(), from_dict(), __len__, __contains__, __repr__. LinkResolver implements: resolve_link() with cache/database fallback, resolve_dynamic_link() for Dynamic Link pairs. Also added helper functions: get_link_field_info(), get_child_table_link_fields(), get_required_link_doctypes(), resolve_all_links_in_data(). All tests pass. Committed as f0351f7.",
+          "updated_at": "2026-01-22T15:33:25.294372+00:00"
         },
         {
           "id": "subtask-4-2",
@@ -291,8 +292,9 @@
             "command": "cd Frappe_Marketplace/frappe-bench && python -c \"from mock_engine.core.link_resolver import LinkResolver, CreatedRecordsCache; cache = CreatedRecordsCache(); cache.add('Customer', 'CUST-001'); resolver = LinkResolver(cache=cache); result = resolver.resolve_link('Customer', required=True); print('PASS' if result == 'CUST-001' else 'FAIL')\"",
             "expected": "PASS"
           },
-          "status": "pending",
-          "notes": "Resolution priority: 1. Cache 2. Database 3. Create if required and generator available"
+          "status": "completed",
+          "notes": "LinkResolver class with resolve_link() method was already implemented in subtask-4-1. Verification test passed: CreatedRecordsCache.add() correctly stores records, LinkResolver.resolve_link() correctly retrieves from cache with required=True parameter. The implementation follows the resolution priority: 1. Cache lookup 2. Database fallback (disabled in test). No additional code changes needed - subtask verified existing implementation.",
+          "updated_at": "2026-01-22T15:35:06.868049+00:00"
         },
         {
           "id": "subtask-4-3",
@@ -310,8 +312,9 @@
             "command": "cd Frappe_Marketplace/frappe-bench && python -c \"from mock_engine.core.link_resolver import LinkResolver, CreatedRecordsCache; cache = CreatedRecordsCache(); cache.add('Customer', 'CUST-001'); resolver = LinkResolver(cache=cache); result = resolver.resolve_dynamic_link('reference_doctype', 'reference_name', {}, ['Customer']); print('PASS' if 'reference_doctype' in result and 'reference_name' in result else 'FAIL')\"",
             "expected": "PASS"
           },
-          "status": "pending",
-          "notes": "Dynamic Link = reference_doctype + reference_name pair"
+          "status": "completed",
+          "notes": "resolve_dynamic_link() method was already implemented in subtask-4-1 as part of the LinkResolver class. Verification test passed: CreatedRecordsCache stores records, resolve_dynamic_link('reference_doctype', 'reference_name', {}, ['Customer']) correctly returns {'reference_doctype': 'Customer', 'reference_name': 'CUST-001'}. The method handles: 1) DocType already set in current_data, 2) Selecting DocType from allowed_doctypes with cached records, 3) Resolving document name via resolve_link(). No additional code changes needed - subtask verified existing implementation.",
+          "updated_at": "2026-01-22T15:36:46.948003+00:00"
         },
         {
           "id": "subtask-4-4",
@@ -557,6 +560,6 @@
   "qa_signoff": null,
   "status": "in_progress",
   "planStatus": "in_progress",
-  "updated_at": "2026-01-22T15:27:52.625Z",
-  "last_updated": "2026-01-22T15:28:45.946464+00:00"
+  "updated_at": "2026-01-22T15:35:22.024Z",
+  "last_updated": "2026-01-22T15:36:46.948013+00:00"
 }
