@@ -32,6 +32,13 @@ import frappe
 from frappe import _
 from frappe.utils import now_datetime
 
+# Import LinkResolver and CreatedRecordsCache for Link field resolution
+from mock_engine.mock_engine.core.link_resolver import (
+    CreatedRecordsCache,
+    LinkResolver,
+    resolve_all_links_in_data,
+)
+
 
 # =============================================================================
 # CIRCULAR DEPENDENCY HANDLER
@@ -736,6 +743,8 @@ def create_record(
     child_table_min: int = 1,
     child_table_max: int = 5,
     use_ai: bool = True,
+    link_resolver: Optional[LinkResolver] = None,
+    circular_handler: Optional['CircularDependencyHandler'] = None,
 ) -> Dict[str, Any]:
     """
     Create a single mock record for a DocType.
@@ -754,6 +763,8 @@ def create_record(
         child_table_min: Minimum number of child table rows
         child_table_max: Maximum number of child table rows
         use_ai: Whether to try AI generation first (falls back to field generators)
+        link_resolver: Optional LinkResolver instance for resolving Link fields
+        circular_handler: Optional CircularDependencyHandler for two-pass creation
 
     Returns:
         dict: Result with:
@@ -858,6 +869,26 @@ def create_record(
                 "error": _("Failed to generate data for {0}").format(doctype_name)
             }
 
+        # Use LinkResolver to resolve any missing Link fields
+        if link_resolver:
+            # Determine which Link fields should be skipped (deferred for circular deps)
+            skip_link_fields = set()
+            if circular_handler and circular_handler.is_in_cycle(doctype_name):
+                # Get Link fields that point to cycle partners - these will be deferred
+                link_fields = analysis.get("link_fields", [])
+                deferred, _ = circular_handler.get_deferred_link_fields(
+                    doctype_name, link_fields
+                )
+                skip_link_fields = set(deferred)
+
+            # Resolve all Link fields that aren't deferred
+            generated_data = resolve_all_links_in_data(
+                data=generated_data,
+                doctype_name=doctype_name,
+                resolver=link_resolver,
+                skip_fields=skip_link_fields,
+            )
+
         # Create the document
         doc = frappe.new_doc(doctype_name)
 
@@ -891,6 +922,7 @@ def create_record(
                     min_rows=child_table_min,
                     max_rows=child_table_max,
                     use_ai=use_ai,
+                    link_resolver=link_resolver,
                 )
 
                 for row_data in child_rows:
@@ -906,6 +938,36 @@ def create_record(
         doc.flags.ignore_permissions = True
         doc.flags.ignore_mandatory = True  # We generate all required fields
         doc.insert()
+
+        # Add created record to LinkResolver cache for future Link field resolution
+        if link_resolver:
+            link_resolver.add_to_cache(doctype_name, doc.name)
+
+        # Track created record in CircularDependencyHandler for two-pass resolution
+        if circular_handler:
+            if doctype_name not in circular_handler.created_records:
+                circular_handler.created_records[doctype_name] = []
+            circular_handler.created_records[doctype_name].append(doc.name)
+
+            # Queue deferred updates for circular Link fields
+            if circular_handler.is_in_cycle(doctype_name):
+                link_fields = analysis.get("link_fields", [])
+                deferred, _ = circular_handler.get_deferred_link_fields(
+                    doctype_name, link_fields
+                )
+                for fieldname in deferred:
+                    # Get the target DocType from analysis
+                    for lf in link_fields:
+                        if lf.get("fieldname") == fieldname:
+                            target_doctype = lf.get("link_doctype") or lf.get("options")
+                            if target_doctype:
+                                circular_handler.add_pending_circular_link(
+                                    doctype=doctype_name,
+                                    doc_name=doc.name,
+                                    fieldname=fieldname,
+                                    target_doctype=target_doctype,
+                                )
+                            break
 
         # Handle attachments if requested
         if include_attachments:
@@ -957,6 +1019,7 @@ def _generate_child_table_rows(
     min_rows: int = 1,
     max_rows: int = 5,
     use_ai: bool = True,
+    link_resolver: Optional[LinkResolver] = None,
 ) -> List[Dict[str, Any]]:
     """
     Generate rows for a child table.
@@ -970,6 +1033,7 @@ def _generate_child_table_rows(
         min_rows: Minimum rows to generate
         max_rows: Maximum rows to generate
         use_ai: Whether to use AI generation
+        link_resolver: Optional LinkResolver instance for resolving Link fields
 
     Returns:
         List of dicts with child table row data
@@ -1000,6 +1064,17 @@ def _generate_child_table_rows(
             )
 
             if ai_rows:
+                # Use LinkResolver to resolve any missing Link fields in AI-generated rows
+                if link_resolver:
+                    resolved_rows = []
+                    for row_data in ai_rows[:max_rows]:
+                        resolved_row = resolve_all_links_in_data(
+                            data=row_data,
+                            doctype_name=child_doctype,
+                            resolver=link_resolver,
+                        )
+                        resolved_rows.append(resolved_row)
+                    return resolved_rows
                 return ai_rows[:max_rows]
 
         except Exception:
@@ -1015,6 +1090,15 @@ def _generate_child_table_rows(
             date_range_type=gen_config.date_range_type if hasattr(gen_config, 'date_range_type') else "mixed",
             existing_link_values=existing_link_values,
         )
+
+        # Use LinkResolver to resolve any missing Link fields in child rows
+        if link_resolver and row_data:
+            row_data = resolve_all_links_in_data(
+                data=row_data,
+                doctype_name=child_doctype,
+                resolver=link_resolver,
+            )
+
         rows.append(row_data)
 
     return rows

@@ -332,8 +332,9 @@
             "command": "cd Frappe_Marketplace/frappe-bench && python -c \"from mock_engine.core.link_resolver import get_link_field_info; print('PASS')\"",
             "expected": "PASS"
           },
-          "status": "pending",
-          "notes": "These helpers analyze DocType metadata to find Link and Dynamic Link fields"
+          "status": "completed",
+          "notes": "Helper functions get_link_field_info() and get_child_table_link_fields() were already implemented as part of subtask-4-1. Both functions are at lines 547-613 and 616-671 respectively. Functions properly analyze DocType metadata for Link and Dynamic Link fields with proper error handling. Syntax verification passes. Full verification requires frappe bench environment which is not available in this context.",
+          "updated_at": "2026-01-22T15:38:42.188177+00:00"
         }
       ]
     },
@@ -363,8 +364,9 @@
             "command": "grep -c 'CircularDependencyHandler\\|two_pass\\|deferred' Frappe_Marketplace/frappe-bench/apps/mock_engine/mock_engine/core/data_manager.py || echo '0'",
             "expected": "greater than 0"
           },
-          "status": "pending",
-          "notes": "Can be added inline or as a separate class. Key methods: detect cycles, create with deferred links, apply deferred updates"
+          "status": "completed",
+          "notes": "Added CircularDependencyHandler class to data_manager.py with full two-pass creation strategy implementation. Key methods: register_cycle(), register_cycles_from_resolver(), is_in_cycle(), get_cycle_partners(), get_deferred_link_fields(), create_with_deferred_links(), add_deferred_update(), add_pending_circular_link(), apply_deferred_updates(), get_created_record(), has_deferred_updates(), clear(). Verification passed with 51 matches for CircularDependencyHandler/two_pass/deferred. Python syntax validated. Committed as 206e486.",
+          "updated_at": "2026-01-22T15:41:04.038555+00:00"
         },
         {
           "id": "subtask-5-2",
@@ -560,6 +562,6 @@
   "qa_signoff": null,
   "status": "in_progress",
   "planStatus": "in_progress",
-  "updated_at": "2026-01-22T15:35:22.024Z",
-  "last_updated": "2026-01-22T15:36:46.948013+00:00"
+  "updated_at": "2026-01-22T15:41:39.985Z",
+  "last_updated": "2026-01-22T15:41:04.038566+00:00"
 }
