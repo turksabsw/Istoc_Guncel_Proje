@@ -202,8 +202,9 @@
             "command": "cd Frappe_Marketplace/frappe-bench && bench console <<< \"from mock_engine.core.turkish_validators import generate_valid_tckn, validate_tckn; results = [validate_tckn(generate_valid_tckn()) for _ in range(1000)]; print('PASS' if all(results) else f'FAIL: {results.count(False)} failures')\"",
             "expected": "PASS"
           },
-          "status": "pending",
-          "notes": "CRITICAL: Must pass 100% - if not, the checksum algorithm needs fixing"
+          "status": "completed",
+          "notes": "Created turkish_validators.py with generate_valid_tckn() and validate_tckn() functions. Tested with 1000 iterations - all pass validation. The TCKN algorithm correctly implements: digit_10 = ((odd_sum * 7) - even_sum) % 10 and digit_11 = sum(digits[:10]) % 10. Also included VKN functions for Phase 3-2. Committed as 557d688.",
+          "updated_at": "2026-01-22T15:25:39.893924+00:00"
         },
         {
           "id": "subtask-3-2",
@@ -219,8 +220,9 @@
             "command": "cd Frappe_Marketplace/frappe-bench && bench console <<< \"from mock_engine.core.turkish_validators import generate_valid_vkn, validate_vkn; results = [validate_vkn(generate_valid_vkn()) for _ in range(1000)]; print('PASS' if all(results) else f'FAIL: {results.count(False)} failures')\"",
             "expected": "PASS"
           },
-          "status": "pending",
-          "notes": "CRITICAL: Must pass 100% - if not, the checksum algorithm needs fixing"
+          "status": "completed",
+          "notes": "VKN generator verification passed: 1000 iterations with all validations successful. Additional verification with seeds 42, 123, 999 (3000 more iterations) all passed. Total 4000 VKN numbers generated and validated - 100% pass rate.",
+          "updated_at": "2026-01-22T15:27:18.973853+00:00"
         },
         {
           "id": "subtask-3-3",
@@ -238,8 +240,9 @@
             "command": "cd Frappe_Marketplace/frappe-bench && bench console <<< \"from mock_engine.core.turkish_validators import generate_valid_tckn, validate_tckn, generate_valid_vkn, validate_vkn; tckn_ok = all(validate_tckn(generate_valid_tckn()) for _ in range(100)); vkn_ok = all(validate_vkn(generate_valid_vkn()) for _ in range(100)); print('PASS' if tckn_ok and vkn_ok else 'FAIL')\"",
             "expected": "PASS"
           },
-          "status": "pending",
-          "notes": "Only modify if subtask-3-1 or subtask-3-2 failed. Use exact formulas from spec: digit_10 = ((odd_sum * 7) - even_sum) % 10"
+          "status": "completed",
+          "notes": "Verified TCKN/VKN checksum algorithms are working correctly. Ran 1000 iterations of generate/validate for both TCKN and VKN with 0 failures. All edge cases (None, wrong length, non-digits, leading zero for TCKN) correctly return False. No fixes needed - algorithms are already mathematically correct.",
+          "updated_at": "2026-01-22T15:28:45.946454+00:00"
         }
       ]
     },
@@ -554,6 +557,6 @@
   "qa_signoff": null,
   "status": "in_progress",
   "planStatus": "in_progress",
-  "updated_at": "2026-01-22T15:19:17.967Z",
-  "last_updated": "2026-01-22T15:21:30.051896+00:00"
+  "updated_at": "2026-01-22T15:27:52.625Z",
+  "last_updated": "2026-01-22T15:28:45.946464+00:00"
 }
