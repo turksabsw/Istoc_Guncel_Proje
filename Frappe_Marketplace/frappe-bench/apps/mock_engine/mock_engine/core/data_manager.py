@@ -718,6 +718,10 @@ def execute_generation(request_id: str) -> Dict[str, Any]:
                 commit=True
             )
 
+            # Commit after each DocType batch to ensure data persistence
+            # and release database locks between batches
+            frappe.db.commit()
+
         # =================================================================
         # PASS 2: Apply deferred updates for circular dependencies
         # =================================================================
