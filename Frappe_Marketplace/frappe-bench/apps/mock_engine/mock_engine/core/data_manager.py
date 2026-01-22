@@ -26,11 +26,422 @@ Features:
 import time
 import traceback
 import uuid
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 import frappe
 from frappe import _
 from frappe.utils import now_datetime
+
+
+# =============================================================================
+# CIRCULAR DEPENDENCY HANDLER
+# =============================================================================
+
+
+class CircularDependencyHandler:
+    """
+    Handles two-pass creation strategy for DocTypes with circular dependencies.
+
+    When DocTypes have circular Link references (e.g., Marketplace Shipment <-> Sub Order),
+    standard single-pass creation fails because each DocType requires the other to exist.
+
+    The two-pass strategy solves this:
+    - Pass 1: Create records with circular Link fields as NULL/deferred
+    - Pass 2: Update records with resolved circular references
+
+    Example:
+        >>> handler = CircularDependencyHandler()
+        >>> handler.register_cycle({"Marketplace Shipment", "Sub Order"})
+        >>> handler.is_in_cycle("Marketplace Shipment")
+        True
+        >>> # Pass 1: Create with deferred links
+        >>> doc_name = handler.create_with_deferred_links(
+        ...     doctype="Marketplace Shipment",
+        ...     data={"title": "Test"},
+        ...     deferred_fields=["sub_order"]
+        ... )
+        >>> handler.add_deferred_update("Marketplace Shipment", doc_name, "sub_order", "SUB-001")
+        >>> # Pass 2: Apply deferred updates
+        >>> handler.apply_deferred_updates()
+
+    Attributes:
+        cycles: Set of frozensets representing detected cycles
+        doctypes_in_cycles: Set of all DocType names that are part of any cycle
+        deferred_updates: List of pending updates to apply in Pass 2
+        created_records: Dict mapping DocType -> list of created record names
+    """
+
+    def __init__(self):
+        """Initialize the circular dependency handler."""
+        self.cycles: Set[frozenset] = set()
+        self.doctypes_in_cycles: Set[str] = set()
+        self.deferred_updates: List[Dict[str, Any]] = []
+        self.created_records: Dict[str, List[str]] = {}
+        self._pass_number: int = 1
+
+    def register_cycle(self, cycle: Set[str]) -> None:
+        """
+        Register a detected circular dependency cycle.
+
+        Args:
+            cycle: Set of DocType names that form a cycle
+
+        Example:
+            >>> handler.register_cycle({"Marketplace Shipment", "Sub Order"})
+        """
+        if not cycle or len(cycle) < 2:
+            return
+
+        frozen_cycle = frozenset(cycle)
+        self.cycles.add(frozen_cycle)
+        self.doctypes_in_cycles.update(cycle)
+
+    def register_cycles_from_resolver(self, cycles: List[List[str]]) -> None:
+        """
+        Register multiple cycles from dependency resolver output.
+
+        Args:
+            cycles: List of cycles, where each cycle is a list of DocType names
+
+        Example:
+            >>> handler.register_cycles_from_resolver([
+            ...     ["Marketplace Shipment", "Sub Order"],
+            ...     ["A", "B", "C"]
+            ... ])
+        """
+        for cycle in cycles:
+            if cycle:
+                self.register_cycle(set(cycle))
+
+    def is_in_cycle(self, doctype: str) -> bool:
+        """
+        Check if a DocType is part of any circular dependency.
+
+        Args:
+            doctype: DocType name to check
+
+        Returns:
+            True if the DocType is in a cycle, False otherwise
+        """
+        return doctype in self.doctypes_in_cycles
+
+    def get_cycle_partners(self, doctype: str) -> Set[str]:
+        """
+        Get all DocTypes that share a cycle with the given DocType.
+
+        Args:
+            doctype: DocType name
+
+        Returns:
+            Set of DocType names in the same cycle(s), excluding the input DocType
+        """
+        partners = set()
+        for cycle in self.cycles:
+            if doctype in cycle:
+                partners.update(cycle)
+        partners.discard(doctype)
+        return partners
+
+    def get_deferred_link_fields(
+        self,
+        doctype: str,
+        link_fields: List[Dict[str, Any]]
+    ) -> Tuple[List[str], List[str]]:
+        """
+        Determine which Link fields should be deferred vs immediate.
+
+        For DocTypes in a cycle, Link fields pointing to other cycle members
+        should be deferred (set to NULL in Pass 1, updated in Pass 2).
+        Required Link fields pointing outside the cycle should be resolved immediately.
+
+        Args:
+            doctype: The DocType being created
+            link_fields: List of Link field metadata dicts
+
+        Returns:
+            Tuple of (deferred_fieldnames, immediate_fieldnames)
+
+        Example:
+            >>> deferred, immediate = handler.get_deferred_link_fields(
+            ...     "Marketplace Shipment",
+            ...     [{"fieldname": "sub_order", "link_doctype": "Sub Order", "reqd": False}]
+            ... )
+            >>> deferred
+            ['sub_order']
+        """
+        deferred = []
+        immediate = []
+
+        if not self.is_in_cycle(doctype):
+            # Not in a cycle - all links are immediate
+            return [], [f.get("fieldname") for f in link_fields if f.get("fieldname")]
+
+        cycle_partners = self.get_cycle_partners(doctype)
+
+        for field in link_fields:
+            fieldname = field.get("fieldname")
+            if not fieldname:
+                continue
+
+            # Check if this link points to a cycle partner
+            link_doctype = field.get("link_doctype") or field.get("options")
+            if link_doctype in cycle_partners:
+                # Optional links to cycle partners are deferred
+                # Required links to cycle partners are problematic - log warning
+                if field.get("reqd"):
+                    frappe.log_error(
+                        message=_(
+                            "Required Link field {0}.{1} points to cycle partner {2}. "
+                            "This may cause issues. Consider making it optional."
+                        ).format(doctype, fieldname, link_doctype),
+                        title=_("Circular Dependency Warning")
+                    )
+                deferred.append(fieldname)
+            else:
+                immediate.append(fieldname)
+
+        return deferred, immediate
+
+    def create_with_deferred_links(
+        self,
+        doctype: str,
+        data: Dict[str, Any],
+        deferred_fields: List[str],
+        request_id: Optional[str] = None,
+    ) -> Optional[str]:
+        """
+        Create a document with circular Link fields deferred (set to NULL).
+
+        This is Pass 1 of the two-pass creation strategy.
+
+        Args:
+            doctype: DocType name
+            data: Generated data dictionary
+            deferred_fields: List of fieldnames to defer (set to NULL)
+            request_id: Optional request ID for logging
+
+        Returns:
+            Created document name, or None if creation failed
+
+        Example:
+            >>> doc_name = handler.create_with_deferred_links(
+            ...     doctype="Marketplace Shipment",
+            ...     data={"title": "Test", "sub_order": "SUB-001"},
+            ...     deferred_fields=["sub_order"]
+            ... )
+        """
+        try:
+            # Create document with deferred fields removed
+            doc = frappe.new_doc(doctype)
+
+            for fieldname, value in data.items():
+                if fieldname in deferred_fields:
+                    continue  # Skip deferred fields
+                if hasattr(doc, fieldname) and value is not None:
+                    field_meta = doc.meta.get_field(fieldname)
+                    if field_meta and field_meta.fieldtype == "Table":
+                        continue  # Skip Table fields - handled separately
+                    try:
+                        setattr(doc, fieldname, value)
+                    except Exception:
+                        pass
+
+            # Insert with deferred links as NULL
+            doc.flags.ignore_permissions = True
+            doc.flags.ignore_mandatory = True
+            doc.insert()
+
+            # Track created record
+            if doctype not in self.created_records:
+                self.created_records[doctype] = []
+            self.created_records[doctype].append(doc.name)
+
+            # Store deferred values for Pass 2
+            for fieldname in deferred_fields:
+                if fieldname in data and data[fieldname]:
+                    self.add_deferred_update(
+                        doctype=doctype,
+                        doc_name=doc.name,
+                        fieldname=fieldname,
+                        value=data[fieldname]
+                    )
+
+            frappe.db.commit()
+            return doc.name
+
+        except Exception as e:
+            frappe.log_error(
+                message=traceback.format_exc(),
+                title=_("Two-Pass Creation Error (Pass 1): {0}").format(doctype)
+            )
+            return None
+
+    def add_deferred_update(
+        self,
+        doctype: str,
+        doc_name: str,
+        fieldname: str,
+        value: Any
+    ) -> None:
+        """
+        Queue a deferred update for Pass 2.
+
+        Args:
+            doctype: DocType name
+            doc_name: Document name to update
+            fieldname: Field to update
+            value: Value to set
+        """
+        self.deferred_updates.append({
+            "doctype": doctype,
+            "doc_name": doc_name,
+            "fieldname": fieldname,
+            "value": value,
+        })
+
+    def add_pending_circular_link(
+        self,
+        doctype: str,
+        doc_name: str,
+        fieldname: str,
+        target_doctype: str
+    ) -> None:
+        """
+        Add a pending circular link to be resolved in Pass 2.
+
+        The actual value will be resolved from created_records when
+        apply_deferred_updates() is called.
+
+        Args:
+            doctype: DocType of the document to update
+            doc_name: Name of the document to update
+            fieldname: Link field to update
+            target_doctype: DocType to link to (value will be resolved from created_records)
+        """
+        self.deferred_updates.append({
+            "doctype": doctype,
+            "doc_name": doc_name,
+            "fieldname": fieldname,
+            "target_doctype": target_doctype,
+            "resolve_from_created": True,
+        })
+
+    def apply_deferred_updates(self) -> Dict[str, Any]:
+        """
+        Apply all deferred updates (Pass 2 of two-pass creation).
+
+        Updates all documents that had circular Link fields deferred in Pass 1.
+
+        Returns:
+            Dict with:
+                - success: bool
+                - updated_count: int
+                - errors: List of error messages
+
+        Example:
+            >>> result = handler.apply_deferred_updates()
+            >>> result["success"]
+            True
+            >>> result["updated_count"]
+            5
+        """
+        self._pass_number = 2
+        updated_count = 0
+        errors = []
+
+        for update in self.deferred_updates:
+            try:
+                doctype = update["doctype"]
+                doc_name = update["doc_name"]
+                fieldname = update["fieldname"]
+
+                # Resolve value if needed
+                if update.get("resolve_from_created"):
+                    target_doctype = update["target_doctype"]
+                    records = self.created_records.get(target_doctype, [])
+                    if records:
+                        import random
+                        value = random.choice(records)
+                    else:
+                        # Skip if no records created for target
+                        continue
+                else:
+                    value = update["value"]
+
+                # Update the document
+                doc = frappe.get_doc(doctype, doc_name)
+                setattr(doc, fieldname, value)
+                doc.flags.ignore_permissions = True
+                doc.flags.ignore_mandatory = True
+                doc.save()
+                updated_count += 1
+
+                frappe.db.commit()
+
+            except Exception as e:
+                error_msg = _(
+                    "Failed to apply deferred update {0}.{1}.{2}: {3}"
+                ).format(
+                    update.get("doctype"),
+                    update.get("doc_name"),
+                    update.get("fieldname"),
+                    str(e)
+                )
+                errors.append(error_msg)
+                frappe.log_error(
+                    message=traceback.format_exc(),
+                    title=_("Two-Pass Creation Error (Pass 2)")
+                )
+
+        return {
+            "success": len(errors) == 0,
+            "updated_count": updated_count,
+            "errors": errors,
+        }
+
+    def get_created_record(self, doctype: str) -> Optional[str]:
+        """
+        Get a random created record for a DocType.
+
+        Useful for resolving circular links during Pass 2.
+
+        Args:
+            doctype: DocType name
+
+        Returns:
+            Random document name, or None if no records exist
+        """
+        records = self.created_records.get(doctype, [])
+        if not records:
+            return None
+        import random
+        return random.choice(records)
+
+    def has_deferred_updates(self) -> bool:
+        """Check if there are pending deferred updates."""
+        return len(self.deferred_updates) > 0
+
+    def clear(self) -> None:
+        """Reset the handler state for a new generation run."""
+        self.cycles.clear()
+        self.doctypes_in_cycles.clear()
+        self.deferred_updates.clear()
+        self.created_records.clear()
+        self._pass_number = 1
+
+    @property
+    def pass_number(self) -> int:
+        """Get the current pass number (1 or 2)."""
+        return self._pass_number
+
+    def __repr__(self) -> str:
+        """Return string representation."""
+        return (
+            f"CircularDependencyHandler("
+            f"cycles={len(self.cycles)}, "
+            f"doctypes={len(self.doctypes_in_cycles)}, "
+            f"deferred_updates={len(self.deferred_updates)})"
+        )
 
 
 # =============================================================================
