@@ -1,0 +1,25 @@
+{
+  "active": true,
+  "spec": "002-mock-engine-master-orchestration-prompt",
+  "state": "building",
+  "subtasks": {
+    "completed": 19,
+    "total": 21,
+    "in_progress": 1,
+    "failed": 0
+  },
+  "phase": {
+    "current": "Integration Testing",
+    "id": null,
+    "total": 2
+  },
+  "workers": {
+    "active": 0,
+    "max": 1
+  },
+  "session": {
+    "number": 20,
+    "started_at": "2026-01-22T18:00:26.264705"
+  },
+  "last_update": "2026-01-22T18:48:30.322450"
+}

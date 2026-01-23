@@ -1,0 +1,254 @@
+{
+  "actions": [],
+  "allow_rename": 0,
+  "creation": "2026-01-16 00:00:00.000000",
+  "doctype": "DocType",
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "api_keys_section",
+    "gemini_api_key",
+    "unsplash_access_key",
+    "defaults_section",
+    "default_locale",
+    "default_industry",
+    "column_break_defaults",
+    "batch_size",
+    "rate_limit_delay",
+    "generation_options_section",
+    "generation_strategy",
+    "enable_turkish_validation",
+    "column_break_generation",
+    "auto_resolve_links",
+    "default_record_count",
+    "child_table_section",
+    "default_child_table_min",
+    "default_child_table_max",
+    "date_range_section",
+    "date_range_type",
+    "column_break_date_range",
+    "date_range_start",
+    "date_range_end",
+    "exclusions_section",
+    "excluded_apps",
+    "excluded_doctypes",
+    "advanced_section",
+    "doctype_configs"
+  ],
+  "fields": [
+    {
+      "fieldname": "api_keys_section",
+      "fieldtype": "Section Break",
+      "label": "API Keys"
+    },
+    {
+      "description": "Google Gemini API key for AI-powered data generation",
+      "fieldname": "gemini_api_key",
+      "fieldtype": "Password",
+      "label": "Gemini API Key",
+      "reqd": 1
+    },
+    {
+      "description": "Unsplash API access key for fetching contextual images (optional)",
+      "fieldname": "unsplash_access_key",
+      "fieldtype": "Password",
+      "label": "Unsplash Access Key"
+    },
+    {
+      "fieldname": "defaults_section",
+      "fieldtype": "Section Break",
+      "label": "Default Settings"
+    },
+    {
+      "default": "tr_TR",
+      "description": "Default locale for generated data",
+      "fieldname": "default_locale",
+      "fieldtype": "Select",
+      "label": "Default Locale",
+      "options": "tr_TR\nen_US"
+    },
+    {
+      "default": "Genel",
+      "description": "Default industry context for data generation",
+      "fieldname": "default_industry",
+      "fieldtype": "Select",
+      "label": "Default Industry",
+      "options": "Genel\nRestoran\nGiyim\nKuafor\nInsaat\nSaglik\nTeknoloji\nEgitim\nFinans\nLojistik"
+    },
+    {
+      "fieldname": "column_break_defaults",
+      "fieldtype": "Column Break"
+    },
+    {
+      "default": "10",
+      "description": "Number of records to generate per batch",
+      "fieldname": "batch_size",
+      "fieldtype": "Int",
+      "label": "Batch Size"
+    },
+    {
+      "default": "0.5",
+      "description": "Delay between API calls in seconds (for rate limiting)",
+      "fieldname": "rate_limit_delay",
+      "fieldtype": "Float",
+      "label": "Rate Limit Delay (seconds)"
+    },
+    {
+      "fieldname": "generation_options_section",
+      "fieldtype": "Section Break",
+      "label": "Generation Options"
+    },
+    {
+      "default": "sequential",
+      "description": "Strategy for generating records: sequential (dependency order) or parallel (concurrent batches)",
+      "fieldname": "generation_strategy",
+      "fieldtype": "Select",
+      "label": "Generation Strategy",
+      "options": "sequential\nparallel"
+    },
+    {
+      "default": "1",
+      "description": "Enable Turkish ID validation (TCKN/VKN) for generated data",
+      "fieldname": "enable_turkish_validation",
+      "fieldtype": "Check",
+      "label": "Enable Turkish Validation"
+    },
+    {
+      "fieldname": "column_break_generation",
+      "fieldtype": "Column Break"
+    },
+    {
+      "default": "1",
+      "description": "Automatically resolve Link field references during generation",
+      "fieldname": "auto_resolve_links",
+      "fieldtype": "Check",
+      "label": "Auto Resolve Links"
+    },
+    {
+      "default": "10",
+      "description": "Default number of records to generate per DocType",
+      "fieldname": "default_record_count",
+      "fieldtype": "Int",
+      "label": "Default Record Count"
+    },
+    {
+      "fieldname": "child_table_section",
+      "fieldtype": "Section Break",
+      "label": "Child Table Settings"
+    },
+    {
+      "default": "1",
+      "description": "Minimum number of rows to generate for child tables",
+      "fieldname": "default_child_table_min",
+      "fieldtype": "Int",
+      "label": "Child Table Min Rows"
+    },
+    {
+      "default": "5",
+      "description": "Maximum number of rows to generate for child tables",
+      "fieldname": "default_child_table_max",
+      "fieldtype": "Int",
+      "label": "Child Table Max Rows"
+    },
+    {
+      "fieldname": "date_range_section",
+      "fieldtype": "Section Break",
+      "label": "Date Range Settings"
+    },
+    {
+      "default": "last_year",
+      "description": "How to generate date values: fixed range or relative period",
+      "fieldname": "date_range_type",
+      "fieldtype": "Select",
+      "label": "Date Range Type",
+      "options": "last_year\nlast_month\nlast_week\ncustom"
+    },
+    {
+      "fieldname": "column_break_date_range",
+      "fieldtype": "Column Break"
+    },
+    {
+      "depends_on": "eval:doc.date_range_type=='custom'",
+      "description": "Start date for custom date range",
+      "fieldname": "date_range_start",
+      "fieldtype": "Date",
+      "label": "Date Range Start"
+    },
+    {
+      "depends_on": "eval:doc.date_range_type=='custom'",
+      "description": "End date for custom date range",
+      "fieldname": "date_range_end",
+      "fieldtype": "Date",
+      "label": "Date Range End"
+    },
+    {
+      "fieldname": "exclusions_section",
+      "fieldtype": "Section Break",
+      "label": "Exclusions"
+    },
+    {
+      "description": "Apps to exclude from mock data generation",
+      "fieldname": "excluded_apps",
+      "fieldtype": "Table",
+      "label": "Excluded Apps",
+      "options": "Mock Engine Excluded App"
+    },
+    {
+      "description": "DocTypes to exclude from mock data generation",
+      "fieldname": "excluded_doctypes",
+      "fieldtype": "Table",
+      "label": "Excluded DocTypes",
+      "options": "Mock Engine Excluded DocType"
+    },
+    {
+      "collapsible": 1,
+      "fieldname": "advanced_section",
+      "fieldtype": "Section Break",
+      "label": "Advanced Configuration"
+    },
+    {
+      "description": "JSON configuration for specific DocTypes (overrides defaults)",
+      "fieldname": "doctype_configs",
+      "fieldtype": "Code",
+      "label": "DocType Configurations",
+      "options": "JSON"
+    }
+  ],
+  "hide_toolbar": 0,
+  "index_web_pages_for_search": 0,
+  "issingle": 1,
+  "istable": 0,
+  "links": [],
+  "modified": "2026-01-22 18:05:00.000000",
+  "modified_by": "Administrator",
+  "module": "Mock Engine",
+  "name": "Mock Engine Settings",
+  "naming_rule": "Expression",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "print": 1,
+      "read": 1,
+      "role": "System Manager",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "print": 1,
+      "read": 1,
+      "role": "Administrator",
+      "share": 1,
+      "write": 1
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": [],
+  "track_changes": 1
+}

@@ -1,0 +1,98 @@
+{
+  "task_description": "5-Phase Bug Fix for Mock Data Engine - fixing architecture separation, dependency resolution, Turkish validators, link field handling, and circular dependencies",
+  "scoped_services": ["mock_engine"],
+  "files_to_modify": {
+    "phase_1_architecture": [
+      "Frappe_Marketplace/frappe-bench/apps/mock_engine/mock_engine/mock_engine/doctype/mock_generation_request/mock_generation_request.json",
+      "Frappe_Marketplace/frappe-bench/apps/mock_engine/mock_engine/mock_engine/doctype/mock_generation_request/mock_generation_request.py",
+      "Frappe_Marketplace/frappe-bench/apps/mock_engine/mock_engine/mock_engine/doctype/mock_generation_request/mock_generation_request.js",
+      "Frappe_Marketplace/frappe-bench/apps/mock_engine/mock_engine/mock_engine/doctype/mock_engine_settings/mock_engine_settings.json",
+      "Frappe_Marketplace/frappe-bench/apps/mock_engine/mock_engine/mock_engine/doctype/mock_engine_settings/mock_engine_settings.py"
+    ],
+    "phase_2_dependency_resolver": [
+      "Frappe_Marketplace/frappe-bench/apps/mock_engine/mock_engine/core/dependency_resolver.py"
+    ],
+    "phase_3_turkish_validators": [
+      "Frappe_Marketplace/frappe-bench/apps/mock_engine/mock_engine/core/turkish_validators.py"
+    ],
+    "phase_4_link_resolver": [
+      "Frappe_Marketplace/frappe-bench/apps/mock_engine/mock_engine/core/link_resolver.py"
+    ],
+    "phase_5_circular_dependency": [
+      "Frappe_Marketplace/frappe-bench/apps/mock_engine/mock_engine/core/data_manager.py"
+    ]
+  },
+  "files_to_create": {
+    "phase_4_link_resolver": [
+      "Frappe_Marketplace/frappe-bench/apps/mock_engine/mock_engine/core/link_resolver.py"
+    ]
+  },
+  "files_to_reference": [
+    "mock_generation_request_FIXED.json",
+    "mock_engine_settings_FIXED.json",
+    "001-architecture-fix.md",
+    "002-dependency-resolver.md",
+    "003-turkish-validators.md",
+    "004-link-handler.md",
+    "005-circular-dependency.md",
+    "CLAUDE.md",
+    "constants.py",
+    "KNOWN_ISSUES.md",
+    "FIELD_TYPE_MAP.md"
+  ],
+  "patterns": {
+    "frappe_single_doctype": "frappe.get_single('Mock Engine Settings') for accessing Single DocType",
+    "frappe_document_creation": "doc = frappe.new_doc(doctype); doc.insert(ignore_permissions=True); frappe.db.commit()",
+    "topological_sort": "Kahn's algorithm with in-degree tracking and queue-based processing",
+    "tckn_checksum": "digit_10 = ((odd_sum * 7) - even_sum) % 10; digit_11 = sum(first_10) % 10",
+    "vkn_checksum": "Luhn-like checksum with position-based modular arithmetic",
+    "link_resolution": "1. Check cache -> 2. Query database -> 3. Create if required",
+    "two_pass_circular": "Pass 1: Create with NULL circular links; Pass 2: Update with resolved references"
+  },
+  "existing_implementations": {
+    "dependency_resolver": {
+      "status": "exists",
+      "file": "mock_engine/core/dependency_resolver.py",
+      "functions": ["build_dependency_graph", "topological_sort", "detect_circular_dependencies", "get_generation_order"],
+      "notes": "Fully implemented with Kahn's algorithm - verify and test"
+    },
+    "turkish_validators": {
+      "status": "exists",
+      "file": "mock_engine/core/turkish_validators.py",
+      "functions": ["generate_valid_tckn", "generate_valid_vkn", "validate_tckn", "validate_vkn"],
+      "notes": "Fully implemented - verify 100% checksum pass rate"
+    },
+    "link_resolver": {
+      "status": "missing",
+      "file": "mock_engine/core/link_resolver.py",
+      "notes": "Does NOT exist - must be created based on 004-link-handler.md spec"
+    },
+    "data_manager": {
+      "status": "exists",
+      "file": "mock_engine/core/data_manager.py",
+      "notes": "Exists but needs two-pass circular dependency integration"
+    }
+  },
+  "critical_constraints": {
+    "never_generate_for": ["frappe", "erpnext", "User", "Role", "DocType", "DocField", "Email Account"],
+    "never_standalone_istable": "istable=1 DocTypes must be embedded in parent",
+    "never_ai_for_tckn_vkn": "TCKN/VKN must use generator functions, NOT Gemini AI",
+    "always_commit_after_batch": "frappe.db.commit() after each DocType batch",
+    "always_migrate_after_schema": "bench migrate after DocType JSON changes"
+  },
+  "phase_order": [
+    "Phase 1: Architecture Separation (Request -> Settings)",
+    "Phase 2: Dependency Resolver Verification",
+    "Phase 3: Turkish Validators Verification",
+    "Phase 4: Link Resolver Creation (NEW)",
+    "Phase 5: Circular Dependency Two-Pass Integration"
+  ],
+  "acceptance_criteria": {
+    "phase_1": "Request JSON has only target_app + status + runtime tracking fields",
+    "phase_2": "get_generation_order(['Sales Order', 'Customer', 'Item']) returns Customer before Sales Order",
+    "phase_3": "1000 generated TCKN/VKN all pass validation",
+    "phase_4": "Zero 'X is required' errors for Link fields",
+    "phase_5": "Marketplace Shipment <-> Sub Order cycle creates successfully"
+  },
+  "created_at": "2026-01-22T17:45:22.807869"
+}

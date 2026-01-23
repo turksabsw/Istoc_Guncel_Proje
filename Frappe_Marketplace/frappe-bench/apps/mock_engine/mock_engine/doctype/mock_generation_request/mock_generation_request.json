@@ -1,0 +1,225 @@
+{
+  "actions": [],
+  "allow_rename": 0,
+  "autoname": "naming_series:",
+  "creation": "2026-01-16 00:00:00.000000",
+  "doctype": "DocType",
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "request_info_section",
+    "status",
+    "target_app",
+    "progress_section",
+    "progress_percent",
+    "progress_message",
+    "column_break_progress",
+    "current_doctype",
+    "stats_section",
+    "total_records_created",
+    "total_errors",
+    "column_break_stats",
+    "execution_time",
+    "error_section",
+    "error_log",
+    "system_section",
+    "naming_series",
+    "amended_from"
+  ],
+  "fields": [
+    {
+      "fieldname": "request_info_section",
+      "fieldtype": "Section Break",
+      "label": "Request Information"
+    },
+    {
+      "default": "Draft",
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "in_standard_filter": 1,
+      "label": "Status",
+      "options": "Draft\nQueued\nProcessing\nCompleted\nFailed\nCancelled",
+      "read_only": 1
+    },
+    {
+      "description": "Target Frappe app to generate mock data for",
+      "fieldname": "target_app",
+      "fieldtype": "Data",
+      "in_list_view": 1,
+      "in_standard_filter": 1,
+      "label": "Target App",
+      "reqd": 1
+    },
+    {
+      "fieldname": "progress_section",
+      "fieldtype": "Section Break",
+      "label": "Generation Progress"
+    },
+    {
+      "default": "0",
+      "fieldname": "progress_percent",
+      "fieldtype": "Percent",
+      "label": "Progress",
+      "read_only": 1
+    },
+    {
+      "fieldname": "progress_message",
+      "fieldtype": "Small Text",
+      "label": "Progress Message",
+      "read_only": 1
+    },
+    {
+      "fieldname": "column_break_progress",
+      "fieldtype": "Column Break"
+    },
+    {
+      "description": "Currently processing DocType",
+      "fieldname": "current_doctype",
+      "fieldtype": "Data",
+      "label": "Current DocType",
+      "read_only": 1
+    },
+    {
+      "fieldname": "stats_section",
+      "fieldtype": "Section Break",
+      "label": "Generation Statistics"
+    },
+    {
+      "default": "0",
+      "fieldname": "total_records_created",
+      "fieldtype": "Int",
+      "label": "Total Records Created",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "total_errors",
+      "fieldtype": "Int",
+      "label": "Total Errors",
+      "read_only": 1
+    },
+    {
+      "fieldname": "column_break_stats",
+      "fieldtype": "Column Break"
+    },
+    {
+      "default": "0",
+      "description": "Total execution time in seconds",
+      "fieldname": "execution_time",
+      "fieldtype": "Float",
+      "label": "Execution Time (seconds)",
+      "read_only": 1
+    },
+    {
+      "collapsible": 1,
+      "fieldname": "error_section",
+      "fieldtype": "Section Break",
+      "label": "Error Log"
+    },
+    {
+      "fieldname": "error_log",
+      "fieldtype": "Long Text",
+      "label": "Error Log",
+      "read_only": 1
+    },
+    {
+      "collapsible": 1,
+      "fieldname": "system_section",
+      "fieldtype": "Section Break",
+      "label": "System"
+    },
+    {
+      "default": "MGR-.YYYY.-.#####",
+      "fieldname": "naming_series",
+      "fieldtype": "Select",
+      "hidden": 1,
+      "label": "Naming Series",
+      "options": "MGR-.YYYY.-.#####"
+    },
+    {
+      "fieldname": "amended_from",
+      "fieldtype": "Link",
+      "label": "Amended From",
+      "no_copy": 1,
+      "options": "Mock Generation Request",
+      "print_hide": 1,
+      "read_only": 1
+    }
+  ],
+  "has_web_view": 0,
+  "index_web_pages_for_search": 0,
+  "is_submittable": 1,
+  "istable": 0,
+  "links": [],
+  "modified": "2026-01-22 18:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "Mock Engine",
+  "name": "Mock Generation Request",
+  "naming_rule": "By \"Naming Series\" field",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "amend": 1,
+      "cancel": 1,
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 1,
+      "submit": 1,
+      "write": 1
+    },
+    {
+      "amend": 1,
+      "cancel": 1,
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Administrator",
+      "share": 1,
+      "submit": 1,
+      "write": 1
+    }
+  ],
+  "quick_entry": 0,
+  "search_fields": "target_app, status",
+  "show_name_in_global_search": 1,
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": [
+    {
+      "color": "gray",
+      "title": "Draft"
+    },
+    {
+      "color": "blue",
+      "title": "Queued"
+    },
+    {
+      "color": "yellow",
+      "title": "Processing"
+    },
+    {
+      "color": "green",
+      "title": "Completed"
+    },
+    {
+      "color": "red",
+      "title": "Failed"
+    },
+    {
+      "color": "red",
+      "title": "Cancelled"
+    }
+  ],
+  "track_changes": 1
+}

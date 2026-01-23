@@ -1,0 +1,63 @@
+{
+  "task_description": "Create mock_engine Frappe app - AI-powered mock data generator with Gemini API, Turkish locale support, and dependency resolution",
+  "scoped_services": ["mock_engine"],
+  "files_to_modify": {
+    "mock_engine": [
+      "mock_engine/__init__.py",
+      "mock_engine/hooks.py",
+      "setup.py",
+      "requirements.txt",
+      "mock_engine/mock_engine/doctype/mock_engine_settings/mock_engine_settings.json",
+      "mock_engine/mock_engine/doctype/mock_engine_settings/mock_engine_settings.py",
+      "mock_engine/mock_engine/doctype/mock_engine_excluded_app/mock_engine_excluded_app.json",
+      "mock_engine/mock_engine/doctype/mock_engine_excluded_doctype/mock_engine_excluded_doctype.json",
+      "mock_engine/mock_engine/doctype/mock_generation_request/mock_generation_request.json",
+      "mock_engine/mock_engine/doctype/mock_generation_request/mock_generation_request.py",
+      "mock_engine/mock_engine/doctype/mock_doctype_config/mock_doctype_config.json",
+      "mock_engine/mock_engine/doctype/mock_generation_log/mock_generation_log.json",
+      "mock_engine/mock_engine/doctype/mock_generation_log/mock_generation_log.py",
+      "mock_engine/mock_engine/core/__init__.py",
+      "mock_engine/mock_engine/core/doctype_analyzer.py",
+      "mock_engine/mock_engine/core/dependency_resolver.py",
+      "mock_engine/mock_engine/core/gemini_generator.py",
+      "mock_engine/mock_engine/core/field_generators.py",
+      "mock_engine/mock_engine/core/data_manager.py",
+      "mock_engine/mock_engine/core/image_fetcher.py",
+      "mock_engine/mock_engine/core/progress_tracker.py",
+      "mock_engine/mock_engine/api.py",
+      "mock_engine/mock_engine/workspace/mock_data_engine/mock_data_engine.json",
+      "mock_engine/mock_engine/www/mock-engine/index.html",
+      "mock_engine/mock_engine/www/mock-engine/index.py"
+    ]
+  },
+  "files_to_reference": [
+    "Frappe_Marketplace/frappe-bench/apps/frappe/frappe/integrations/doctype/google_settings/google_settings.json",
+    "Frappe_Marketplace/frappe-bench/apps/frappe/frappe/contacts/doctype/contact_email/contact_email.json",
+    "Frappe_Marketplace/frappe-bench/apps/frappe/frappe/integrations/workspace/integrations/integrations.json",
+    "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/hooks.py",
+    "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/setup.py"
+  ],
+  "patterns": {
+    "single_doctype": "Use issingle: 1, Password fieldtype for API keys, proper permissions for System Manager",
+    "child_table": "Use istable: 1, editable_grid: 1, in_list_view for grid columns, no permissions",
+    "workspace": "JSON with content blocks, cards with links, public: 1 for all users",
+    "hooks": "app_name, app_title, required_apps, fixtures for initial data, scheduler_events for background tasks",
+    "api_endpoint": "@frappe.whitelist() decorator required, return JSON serializable data",
+    "background_job": "frappe.enqueue(method, queue='long', timeout=3600, enqueue_after_commit=True)"
+  },
+  "existing_implementations": {
+    "description": "Frappe framework provides Single DocType (google_settings), Child Table (contact_email), Workspace (integrations) patterns",
+    "relevant_files": [
+      "Frappe_Marketplace/frappe-bench/apps/frappe/frappe/integrations/doctype/google_settings/google_settings.json",
+      "Frappe_Marketplace/frappe-bench/apps/frappe/frappe/contacts/doctype/contact_email/contact_email.json"
+    ]
+  },
+  "critical_constraints": {
+    "excluded_doctypes": "User, Role, DocType, DocField, File, Version, Comment, Communication, etc. - 25+ system types",
+    "background_job_timeout": "Use explicit timeout=3600 for long queue (default is only 1500s)",
+    "gemini_package": "Use google-genai NOT deprecated google-generativeai",
+    "queue_limit": "Max 500 queued jobs - check before enqueue",
+    "unsplash_api": "Must trigger download endpoint for tracking, no hotlinking"
+  },
+  "created_at": "2026-01-16T15:40:27.649071"
+}

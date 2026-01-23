@@ -1,0 +1,41 @@
+{
+  "sourceType": "manual",
+  "model": "opus",
+  "thinkingLevel": "high",
+  "isAutoProfile": true,
+  "phaseModels": {
+    "spec": "opus",
+    "planning": "opus",
+    "coding": "opus",
+    "qa": "opus"
+  },
+  "phaseThinking": {
+    "spec": "ultrathink",
+    "planning": "high",
+    "coding": "low",
+    "qa": "low"
+  },
+  "referencedFiles": [
+    {
+      "id": "08ede194-bb78-4dc7-be17-f7bf62b08dd4",
+      "path": "Prompt.json",
+      "name": "Prompt.json",
+      "isDirectory": false,
+      "addedAt": "2026-01-16T12:34:28.277Z"
+    },
+    {
+      "id": "735d1ed9-0a2b-4321-b8fc-c8818f1ee690",
+      "path": "Prompt.md",
+      "name": "Prompt.md",
+      "isDirectory": false,
+      "addedAt": "2026-01-16T12:34:28.277Z"
+    },
+    {
+      "id": "824ec4da-b6e7-4ef7-b646-621d23d67985",
+      "path": "frappe.whitelist",
+      "name": "frappe.whitelist",
+      "isDirectory": false,
+      "addedAt": "2026-01-16T12:34:28.277Z"
+    }
+  ]
+}
