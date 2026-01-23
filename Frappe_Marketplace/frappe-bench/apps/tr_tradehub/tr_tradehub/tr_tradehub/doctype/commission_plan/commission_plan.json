@@ -581,13 +581,7 @@
     }
   ],
   "index_web_pages_for_search": 1,
-  "links": [
-    {
-      "group": "Related",
-      "link_doctype": "Seller Profile",
-      "link_fieldname": "commission_plan"
-    }
-  ],
+  "links": [],
   "modified": "2024-01-01 00:00:00.000000",
   "modified_by": "Administrator",
   "module": "TR TradeHub",
