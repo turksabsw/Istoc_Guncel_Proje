@@ -47,7 +47,7 @@ def get_available_apps() -> List[str]:
         ["erpnext", "hrms", "tr_tradehub"]
     """
     try:
-        from mock_engine.mock_engine.core.doctype_analyzer import get_installed_apps
+        from mock_engine.core.doctype_analyzer import get_installed_apps
 
         apps = get_installed_apps()
 
@@ -97,7 +97,7 @@ def get_app_doctypes(app_name: str) -> List[dict]:
         frappe.throw(_("App name is required"))
 
     try:
-        from mock_engine.mock_engine.core.doctype_analyzer import get_app_doctypes as _get_app_doctypes
+        from mock_engine.core.doctype_analyzer import get_app_doctypes as _get_app_doctypes
 
         doctypes = _get_app_doctypes(app_name)
 
@@ -155,7 +155,7 @@ def analyze_doctype(doctype: str) -> dict:
         frappe.throw(_("DocType name is required"))
 
     try:
-        from mock_engine.mock_engine.core.doctype_analyzer import analyze_doctype as _analyze_doctype
+        from mock_engine.core.doctype_analyzer import analyze_doctype as _analyze_doctype
 
         analysis = _analyze_doctype(doctype)
 
@@ -219,7 +219,7 @@ def get_dependency_order(doctypes: str) -> dict:
         if not isinstance(doctype_list, list):
             frappe.throw(_("DocTypes must be a list"))
 
-        from mock_engine.mock_engine.core.dependency_resolver import get_generation_order as _get_generation_order
+        from mock_engine.core.dependency_resolver import get_generation_order as _get_generation_order
 
         result = _get_generation_order(
             doctype_names=doctype_list,
@@ -367,7 +367,7 @@ def cancel_generation(request_id: str) -> dict:
         frappe.throw(_("Request ID is required"))
 
     try:
-        from mock_engine.mock_engine.core.data_manager import cancel_generation as _cancel_generation
+        from mock_engine.core.data_manager import cancel_generation as _cancel_generation
 
         result = _cancel_generation(request_id)
 
@@ -420,7 +420,7 @@ def delete_mock_data(request_id: str) -> dict:
         frappe.throw(_("Request ID is required"))
 
     try:
-        from mock_engine.mock_engine.core.data_manager import delete_mock_data as _delete_mock_data
+        from mock_engine.core.data_manager import delete_mock_data as _delete_mock_data
 
         result = _delete_mock_data(request_id, commit=True)
 
@@ -488,7 +488,7 @@ def get_generation_stats(request_id: str) -> dict:
         frappe.throw(_("Request ID is required"))
 
     try:
-        from mock_engine.mock_engine.core.data_manager import get_generation_stats as _get_generation_stats
+        from mock_engine.core.data_manager import get_generation_stats as _get_generation_stats
 
         stats = _get_generation_stats(request_id)
 
@@ -575,7 +575,7 @@ def preview_generation(doctype: str, count: int = 1, context: Optional[str] = No
             except json.JSONDecodeError:
                 pass  # Use defaults
 
-        from mock_engine.mock_engine.core.data_manager import preview_generation as _preview_generation
+        from mock_engine.core.data_manager import preview_generation as _preview_generation
 
         result = _preview_generation(
             doctype_name=doctype,

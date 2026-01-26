@@ -31,7 +31,7 @@ def get_context(context):
 
     # Get available apps
     try:
-        from mock_engine.mock_engine.core.doctype_analyzer import get_installed_apps
+        from mock_engine.core.doctype_analyzer import get_installed_apps
         available_apps = get_installed_apps()
     except Exception:
         available_apps = []

@@ -728,9 +728,16 @@ def resolve_all_links_in_data(
         if not fieldname or fieldname in skip_fields:
             continue
 
-        # Skip if already has a value
-        if data.get(fieldname):
-            continue
+        # Validate existing value - if it doesn't exist in DB, resolve a new one
+        current_value = data.get(fieldname)
+        if current_value:
+            # Check if the value actually exists in the database
+            link_doctype = field.get("link_doctype")
+            if link_doctype and not frappe.db.exists(link_doctype, current_value):
+                # Value doesn't exist, need to resolve a real one
+                data[fieldname] = None
+            else:
+                continue  # Value exists, skip
 
         if field.get("is_dynamic"):
             # Handle Dynamic Link

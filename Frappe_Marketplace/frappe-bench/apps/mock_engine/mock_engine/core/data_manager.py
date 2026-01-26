@@ -33,7 +33,7 @@ from frappe import _
 from frappe.utils import now_datetime
 
 # Import LinkResolver and CreatedRecordsCache for Link field resolution
-from mock_engine.mock_engine.core.link_resolver import (
+from mock_engine.core.link_resolver import (
     CreatedRecordsCache,
     LinkResolver,
     resolve_all_links_in_data,
@@ -504,35 +504,65 @@ def execute_generation(request_id: str) -> Dict[str, Any]:
         request_doc.update_progress(0, _("Starting generation..."))
 
         # Import dependencies here to avoid circular imports
-        from mock_engine.mock_engine.core.doctype_analyzer import (
+        from mock_engine.core.doctype_analyzer import (
             get_doctype_fields,
             analyze_doctype
         )
-        from mock_engine.mock_engine.core.dependency_resolver import (
+        from mock_engine.core.dependency_resolver import (
             get_generation_order
         )
-        from mock_engine.mock_engine.core.progress_tracker import (
+        from mock_engine.core.progress_tracker import (
             ProgressTracker,
             emit_progress,
             emit_error
         )
-        from mock_engine.mock_engine.core.gemini_generator import (
+        from mock_engine.core.gemini_generator import (
             GenerationConfig,
             get_generation_config_from_request
         )
 
         # Get enabled DocType configs
         enabled_configs = request_doc.get_enabled_doctype_configs()
-
+        
+        # If no specific configs, auto-discover DocTypes from target_app
         if not enabled_configs:
-            request_doc.mark_completed(execution_time=time.time() - start_time)
-            return {
-                "success": True,
-                "records_created": 0,
-                "errors": 0,
-                "execution_time": time.time() - start_time,
-                "error_message": None
-            }
+            from mock_engine.core.doctype_analyzer import get_app_doctypes
+            target_app = request_doc.target_app
+            app_doctypes = get_app_doctypes(target_app)
+            
+            # Filter only generatable DocTypes (not single, not table)
+            default_record_count = frappe.db.get_single_value("Mock Engine Settings", "default_record_count") or 10
+            
+            # Create a simple config-like structure for each DocType
+            class SimpleConfig:
+                def __init__(self, doctype_name, record_count):
+                    self.doctype_link = doctype_name
+                    self.record_count = record_count
+                    self.include_attachments = False
+                    self.include_comments = False
+                    self.custom_prompt = None
+                    self.enabled = True
+                    self.child_table_min = 1
+                    self.child_table_max = 3
+                    self.use_ai_generation = True
+                    self.skip_validation = False
+                def get(self, key, default=None):
+                    return getattr(self, key, default)
+            
+            enabled_configs = []
+            for dt_info in app_doctypes:
+                if not dt_info.get("is_single") and not dt_info.get("istable"):
+                    enabled_configs.append(SimpleConfig(dt_info["name"], default_record_count))
+            
+            if not enabled_configs:
+                request_doc.mark_completed(execution_time=time.time() - start_time)
+                return {
+                    "success": True,
+                    "records_created": 0,
+                    "errors": 0,
+                    "execution_time": time.time() - start_time,
+                    "error_message": "No generatable DocTypes found in target app"
+                }
 
         # Get DocType names and record counts
         doctype_names = [config.doctype_link for config in enabled_configs]
@@ -573,7 +603,7 @@ def execute_generation(request_id: str) -> Dict[str, Any]:
         # Initialize LinkResolver with a fresh CreatedRecordsCache
         # This will track all records created during this generation run
         link_cache = CreatedRecordsCache()
-        link_resolver = LinkResolver(cache=link_cache, fallback_to_database=True)
+        link_resolver = LinkResolver(cache=link_cache, use_database_fallback=True)
 
         # Update dependency_order in configs
         for idx, dt_name in enumerate(generation_order):
@@ -598,7 +628,34 @@ def execute_generation(request_id: str) -> Dict[str, Any]:
         gen_config = get_generation_config_from_request(request_doc)
 
         # Track existing link values for Link field population
+        # Pre-populate with existing database records for common DocTypes
         existing_link_values = {}
+        
+        # Get commonly used Link targets from database
+        common_link_doctypes = [
+            "Country", "Currency", "Company", "User", "Customer", "Supplier",
+            "Item", "Warehouse", "Cost Center", "Account", "Territory",
+            "Customer Group", "Supplier Group", "Item Group", "Brand",
+            "UOM", "Price List", "Sales Person", "Department"
+        ]
+        
+        for link_dt in common_link_doctypes:
+            try:
+                if frappe.db.exists("DocType", link_dt):
+                    records = frappe.get_all(link_dt, limit=50, pluck="name")
+                    if records:
+                        existing_link_values[link_dt] = records
+            except Exception:
+                pass  # Skip if DocType doesn't exist or has issues
+        
+        # Also pre-populate with any existing records from target app DocTypes
+        for dt_name in generation_order:
+            try:
+                existing = frappe.get_all(dt_name, limit=20, pluck="name")
+                if existing:
+                    existing_link_values[dt_name] = existing
+            except Exception:
+                pass
 
         # Generate data for each DocType in order
         for doctype_name in generation_order:
@@ -869,16 +926,16 @@ def create_record(
             - mock_uuid: str (unique tracking ID)
             - error: Optional str
     """
-    from mock_engine.mock_engine.core.doctype_analyzer import (
+    from mock_engine.core.doctype_analyzer import (
         get_doctype_fields,
         analyze_doctype
     )
-    from mock_engine.mock_engine.core.gemini_generator import (
+    from mock_engine.core.gemini_generator import (
         generate_mock_data,
         generate_child_table_data,
         GenerationConfig
     )
-    from mock_engine.mock_engine.core.field_generators import (
+    from mock_engine.core.field_generators import (
         generate_document_data,
         generate_field_value
     )
@@ -929,7 +986,7 @@ def create_record(
                 if ai_results:
                     generated_data = ai_results[0]
                     # Store prompt/response for logging
-                    from mock_engine.mock_engine.core.gemini_generator import build_prompt
+                    from mock_engine.core.gemini_generator import build_prompt
                     gemini_prompt = build_prompt(
                         doctype_name=doctype_name,
                         fields=fields,
@@ -972,7 +1029,7 @@ def create_record(
             if circular_handler and circular_handler.is_in_cycle(doctype_name):
                 # Get Link fields that point to cycle partners - these will be deferred
                 link_fields = analysis.get("link_fields", [])
-                deferred, _ = circular_handler.get_deferred_link_fields(
+                deferred, _unused = circular_handler.get_deferred_link_fields(
                     doctype_name, link_fields
                 )
                 skip_link_fields = set(deferred)
@@ -990,15 +1047,19 @@ def create_record(
 
         # Set generated field values
         for fieldname, value in generated_data.items():
-            if hasattr(doc, fieldname) and value is not None:
-                # Skip Table fields - handled separately
-                field_meta = doc.meta.get_field(fieldname)
-                if field_meta and field_meta.fieldtype == "Table":
-                    continue
-                try:
-                    setattr(doc, fieldname, value)
-                except Exception:
-                    pass
+            if value is None:
+                continue
+            # Get field metadata - skip if field doesn't exist in DocType
+            field_meta = doc.meta.get_field(fieldname)
+            if not field_meta:
+                continue
+            # Skip Table fields - handled separately
+            if field_meta.fieldtype == "Table":
+                continue
+            try:
+                setattr(doc, fieldname, value)
+            except Exception:
+                pass
 
         # Generate child table data
         for child_table in child_tables:
@@ -1048,7 +1109,7 @@ def create_record(
             # Queue deferred updates for circular Link fields
             if circular_handler.is_in_cycle(doctype_name):
                 link_fields = analysis.get("link_fields", [])
-                deferred, _ = circular_handler.get_deferred_link_fields(
+                deferred, _unused = circular_handler.get_deferred_link_fields(
                     doctype_name, link_fields
                 )
                 for fieldname in deferred:
@@ -1135,9 +1196,9 @@ def _generate_child_table_rows(
         List of dicts with child table row data
     """
     import random
-    from mock_engine.mock_engine.core.doctype_analyzer import get_doctype_fields
-    from mock_engine.mock_engine.core.gemini_generator import generate_child_table_data
-    from mock_engine.mock_engine.core.field_generators import generate_document_data
+    from mock_engine.core.doctype_analyzer import get_doctype_fields
+    from mock_engine.core.gemini_generator import generate_child_table_data
+    from mock_engine.core.field_generators import generate_document_data
 
     # Determine number of rows
     num_rows = random.randint(min_rows, max_rows)
@@ -1177,7 +1238,7 @@ def _generate_child_table_rows(
             pass
 
     # Fallback to field generators
-    for _ in range(num_rows):
+    for _i in range(num_rows):
         row_data = generate_document_data(
             doctype_name=child_doctype,
             fields=child_fields,
@@ -1213,7 +1274,7 @@ def _attach_images_to_document(
         fields: List of field metadata
         industry: Industry context for image selection
     """
-    from mock_engine.mock_engine.core.image_fetcher import fetch_contextual_image
+    from mock_engine.core.image_fetcher import fetch_contextual_image
 
     image_fieldtypes = ("Attach Image", "Attach", "Image")
 
@@ -1527,7 +1588,7 @@ def cancel_generation(request_id: str) -> Dict[str, Any]:
         frappe.db.commit()
 
         # Emit progress event
-        from mock_engine.mock_engine.core.progress_tracker import emit_status
+        from mock_engine.core.progress_tracker import emit_status
         emit_status(
             request_id=request_id,
             status="Cancelled",
@@ -1566,15 +1627,15 @@ def preview_generation(
     Returns:
         dict: Preview data with sample records
     """
-    from mock_engine.mock_engine.core.doctype_analyzer import (
+    from mock_engine.core.doctype_analyzer import (
         get_doctype_fields,
         analyze_doctype
     )
-    from mock_engine.mock_engine.core.gemini_generator import (
+    from mock_engine.core.gemini_generator import (
         generate_mock_data,
         GenerationConfig
     )
-    from mock_engine.mock_engine.core.field_generators import generate_document_data
+    from mock_engine.core.field_generators import generate_document_data
 
     try:
         analysis = analyze_doctype(doctype_name)
@@ -1616,7 +1677,7 @@ def preview_generation(
 
         # Fallback to field generators
         records = []
-        for _ in range(count):
+        for _i in range(count):
             record = generate_document_data(
                 doctype_name=doctype_name,
                 fields=fields,

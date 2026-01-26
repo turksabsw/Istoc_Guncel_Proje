@@ -42,7 +42,7 @@ def build_dependency_graph(doctype_names: List[str], include_non_generatable: bo
                 "dependency_details": dict with detailed dependency info per node
             }
     """
-    from mock_engine.mock_engine.core.doctype_analyzer import (
+    from mock_engine.core.doctype_analyzer import (
         get_link_dependencies,
         is_generatable
     )
