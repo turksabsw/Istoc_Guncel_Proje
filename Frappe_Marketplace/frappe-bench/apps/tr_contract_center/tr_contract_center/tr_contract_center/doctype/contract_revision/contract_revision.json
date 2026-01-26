@@ -26,7 +26,7 @@
       "label": "Contract Instance",
       "options": "Contract Instance",
       "reqd": 1,
-      "read_only": 1
+      "read_only": 0
     },
     {
       "fieldname": "revision_number",
@@ -34,7 +34,7 @@
       "in_list_view": 1,
       "label": "Revision Number",
       "reqd": 1,
-      "read_only": 1
+      "read_only": 0
     },
     {
       "fieldname": "column_break_basic",
@@ -45,13 +45,13 @@
       "fieldtype": "Link",
       "label": "Created By",
       "options": "User",
-      "read_only": 1
+      "read_only": 0
     },
     {
       "fieldname": "creation_date",
       "fieldtype": "Datetime",
       "label": "Creation Date",
-      "read_only": 1
+      "read_only": 0
     },
     {
       "fieldname": "content_section",
@@ -62,13 +62,13 @@
       "fieldname": "content_snapshot",
       "fieldtype": "Text Editor",
       "label": "Content Snapshot",
-      "read_only": 1
+      "read_only": 0
     },
     {
       "fieldname": "content_hash",
       "fieldtype": "Data",
       "label": "Content Hash",
-      "read_only": 1
+      "read_only": 0
     },
     {
       "fieldname": "notes_section",
@@ -79,7 +79,7 @@
       "fieldname": "revision_notes",
       "fieldtype": "Small Text",
       "label": "Revision Notes",
-      "read_only": 1
+      "read_only": 0
     }
   ],
   "index_web_pages_for_search": 0,
@@ -98,7 +98,7 @@
     }
   ],
   "quick_entry": 0,
-  "read_only": 1,
+  "read_only": 0,
   "search_fields": "contract_instance, revision_number",
   "sort_field": "revision_number",
   "sort_order": "DESC",
