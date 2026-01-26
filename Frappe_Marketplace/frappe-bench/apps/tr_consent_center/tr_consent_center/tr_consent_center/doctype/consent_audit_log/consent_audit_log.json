@@ -48,7 +48,7 @@
       "label": "Consent Record",
       "options": "Consent Record",
       "reqd": 1,
-      "read_only": 1,
+      "read_only": 0,
       "description": "The consent record this log entry relates to"
     },
     {
@@ -59,7 +59,7 @@
       "label": "Action",
       "options": "Created\nStatus Change\nUpdated\nVerified\nExpiry Warning\nAuto Expired\nDeletion Attempted\nViewed\nExported\nOther",
       "reqd": 1,
-      "read_only": 1
+      "read_only": 0
     },
     {
       "fieldname": "column_break_basic",
@@ -72,7 +72,7 @@
       "label": "Action By",
       "options": "User",
       "reqd": 1,
-      "read_only": 1,
+      "read_only": 0,
       "description": "User who performed the action"
     },
     {
@@ -81,7 +81,7 @@
       "in_list_view": 1,
       "label": "Action Date",
       "reqd": 1,
-      "read_only": 1,
+      "read_only": 0,
       "description": "When the action was performed"
     },
     {
@@ -93,7 +93,7 @@
       "fieldname": "details",
       "fieldtype": "Small Text",
       "label": "Details",
-      "read_only": 1,
+      "read_only": 0,
       "description": "Details about the action"
     },
     {
@@ -104,14 +104,14 @@
       "fieldname": "ip_address",
       "fieldtype": "Data",
       "label": "IP Address",
-      "read_only": 1,
+      "read_only": 0,
       "description": "IP address of the user"
     },
     {
       "fieldname": "user_agent",
       "fieldtype": "Small Text",
       "label": "User Agent",
-      "read_only": 1,
+      "read_only": 0,
       "description": "Browser/device information"
     },
     {
@@ -124,13 +124,13 @@
       "fieldname": "old_status",
       "fieldtype": "Data",
       "label": "Old Status",
-      "read_only": 1
+      "read_only": 0
     },
     {
       "fieldname": "new_status",
       "fieldtype": "Data",
       "label": "New Status",
-      "read_only": 1
+      "read_only": 0
     },
     {
       "fieldname": "column_break_meta",
@@ -140,14 +140,14 @@
       "fieldname": "party_type",
       "fieldtype": "Data",
       "label": "Party Type",
-      "read_only": 1,
+      "read_only": 0,
       "description": "Cached party type for reporting"
     },
     {
       "fieldname": "party",
       "fieldtype": "Data",
       "label": "Party",
-      "read_only": 1,
+      "read_only": 0,
       "description": "Cached party identifier for reporting"
     }
   ],
@@ -174,7 +174,7 @@
     }
   ],
   "quick_entry": 0,
-  "read_only": 1,
+  "read_only": 0,
   "search_fields": "consent_record, action, action_by",
   "show_name_in_global_search": 0,
   "sort_field": "action_date",
