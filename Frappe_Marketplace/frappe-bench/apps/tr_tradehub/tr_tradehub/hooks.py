@@ -33,6 +33,29 @@ fixtures = [
     {
         "doctype": "Category",
         "filters": [["is_active", "=", 1]]
+    },
+    # Address hierarchy - City is parent of District, which is parent of Neighborhood
+    # Order matters: load City first, then District, then Neighborhood
+    {
+        "doctype": "City",
+        "filters": [["is_active", "=", 1]]
+    },
+    {
+        "doctype": "District",
+        "filters": [["is_active", "=", 1]]
+    },
+    {
+        "doctype": "Neighborhood",
+        "filters": [["is_active", "=", 1]]
+    },
+    # Phone codes linked to cities
+    {
+        "doctype": "Phone Code"
+    },
+    # Commercial regions for geographic business groupings
+    {
+        "doctype": "Commercial Region",
+        "filters": [["is_active", "=", 1]]
     }
 ]
 
