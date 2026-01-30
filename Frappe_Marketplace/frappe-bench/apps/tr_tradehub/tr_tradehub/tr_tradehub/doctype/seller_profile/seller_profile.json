@@ -32,6 +32,8 @@
     "country",
     "postal_code",
     "addresses",
+    "locations_section",
+    "locations",
     "tax_section",
     "tax_id",
     "tax_office",
@@ -279,6 +281,18 @@
       "fieldtype": "Table",
       "label": "Addresses",
       "options": "Address Item"
+    },
+    {
+      "fieldname": "locations_section",
+      "fieldtype": "Section Break",
+      "label": "Locations"
+    },
+    {
+      "description": "Warehouses and stores for this seller",
+      "fieldname": "locations",
+      "fieldtype": "Table",
+      "label": "Locations",
+      "options": "Location Item"
     },
     {
       "fieldname": "tax_section",
