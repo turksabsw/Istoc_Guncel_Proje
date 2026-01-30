@@ -158,12 +158,14 @@
       "reqd": 1
     },
     {
+      "description": "The tenant this seller belongs to",
+      "fetch_from": "organization.tenant",
       "fieldname": "tenant",
       "fieldtype": "Link",
       "in_standard_filter": 1,
       "label": "Tenant",
       "options": "Tenant",
-      "description": "The tenant this seller belongs to"
+      "reqd": 1
     },
     {
       "fieldname": "organization",
