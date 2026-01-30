@@ -1,0 +1,52 @@
+[
+  {
+    "doctype": "Role",
+    "role_name": "Marka Sahibi",
+    "disabled": 0,
+    "desk_access": 1,
+    "is_custom": 1,
+    "two_factor_auth": 0,
+    "restrict_to_domain": "",
+    "name": "Marka Sahibi"
+  },
+  {
+    "doctype": "Role",
+    "role_name": "Alici Admin",
+    "disabled": 0,
+    "desk_access": 1,
+    "is_custom": 1,
+    "two_factor_auth": 0,
+    "restrict_to_domain": "",
+    "name": "Alici Admin"
+  },
+  {
+    "doctype": "Role",
+    "role_name": "Alici Editor",
+    "disabled": 0,
+    "desk_access": 1,
+    "is_custom": 1,
+    "two_factor_auth": 0,
+    "restrict_to_domain": "",
+    "name": "Alici Editor"
+  },
+  {
+    "doctype": "Role",
+    "role_name": "Satici Admin",
+    "disabled": 0,
+    "desk_access": 1,
+    "is_custom": 1,
+    "two_factor_auth": 0,
+    "restrict_to_domain": "",
+    "name": "Satici Admin"
+  },
+  {
+    "doctype": "Role",
+    "role_name": "Satici",
+    "disabled": 0,
+    "desk_access": 1,
+    "is_custom": 1,
+    "two_factor_auth": 0,
+    "restrict_to_domain": "",
+    "name": "Satici"
+  }
+]
