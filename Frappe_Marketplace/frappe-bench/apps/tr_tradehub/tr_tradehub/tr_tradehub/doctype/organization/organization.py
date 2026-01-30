@@ -18,6 +18,7 @@ class Organization(Document):
     - Can have multiple members with different roles
     - Links to ERPNext Customer for ERP integration
     - Supports KYB (Know Your Business) verification workflow
+    - Must belong to a Tenant for multi-tenant data isolation
     """
 
     def before_insert(self):
@@ -29,8 +30,28 @@ class Organization(Document):
         if not self.tenant:
             self.set_tenant_from_context()
 
+        # Store original tenant for change detection
+        self._original_tenant = None
+
+    def before_validate(self):
+        """
+        Auto-fill fields before validation runs.
+
+        IMPORTANT: Use before_validate for auto-fill, NOT before_save.
+        before_save runs AFTER validate(), so mandatory field check would fail first.
+        Hook execution order: before_validate → validate → before_save → save
+        """
+        # Auto-fill tenant from user context if not set
+        self.auto_fill_tenant_from_context()
+
+        # Store original tenant for change detection in validate
+        if not self.is_new():
+            self._original_tenant = frappe.db.get_value("Organization", self.name, "tenant")
+
     def validate(self):
         """Validate organization data before saving."""
+        self.validate_tenant()
+        self.validate_tenant_change()
         self.validate_tax_id()
         self.validate_mersis_number()
         self.validate_trade_registry()
@@ -63,6 +84,83 @@ class Organization(Document):
                 self.tenant = tenant
         except ImportError:
             pass
+
+    def auto_fill_tenant_from_context(self):
+        """
+        Auto-fill tenant from user's session context if not set.
+
+        This method is called during before_validate to ensure the tenant
+        field is populated before mandatory field validation runs.
+        """
+        if not self.tenant:
+            self.set_tenant_from_context()
+
+    def validate_tenant(self):
+        """
+        Validate tenant field for organization.
+
+        This validation ensures:
+        1. Tenant is set (required for multi-tenant isolation)
+        2. Tenant exists in the database
+        3. Tenant is active (not suspended or inactive)
+
+        Raises:
+            frappe.ValidationError: If tenant validation fails
+        """
+        if not self.tenant:
+            frappe.throw(
+                _("Tenant is required. Please select a tenant for this organization.")
+            )
+
+        # Check if tenant exists
+        if not frappe.db.exists("Tenant", self.tenant):
+            frappe.throw(
+                _("Selected Tenant '{0}' does not exist.").format(self.tenant)
+            )
+
+        # Check if tenant is active
+        tenant_status = frappe.db.get_value("Tenant", self.tenant, "status")
+        if tenant_status not in ["Active", "Pending Verification"]:
+            frappe.throw(
+                _("Cannot create organization under Tenant '{0}' with status '{1}'. "
+                  "Tenant must be Active.").format(self.tenant, tenant_status)
+            )
+
+    def validate_tenant_change(self):
+        """
+        Prevent changing tenant if organization has linked seller profiles.
+
+        This validation ensures data integrity by preventing tenant changes
+        that would break the tenant isolation hierarchy. Organizations with
+        linked seller profiles cannot change tenants as it would create
+        cross-tenant data inconsistency.
+
+        Raises:
+            frappe.ValidationError: If attempting to change tenant with linked sellers
+        """
+        if self.is_new():
+            return
+
+        # Check if tenant has changed
+        original_tenant = getattr(self, "_original_tenant", None)
+        if not original_tenant or original_tenant == self.tenant:
+            return
+
+        # Check for linked seller profiles
+        linked_sellers = frappe.db.count("Seller Profile", {"organization": self.name})
+        if linked_sellers > 0:
+            frappe.throw(
+                _("Cannot change Tenant for Organization with {0} linked Seller Profile(s). "
+                  "Please reassign or delete the linked Seller Profiles first.").format(linked_sellers)
+            )
+
+        # Check for linked marketplace orders
+        linked_orders = frappe.db.count("Marketplace Order", {"buyer_organization": self.name})
+        if linked_orders > 0:
+            frappe.throw(
+                _("Cannot change Tenant for Organization with {0} linked Order(s). "
+                  "Please complete or cancel the orders first.").format(linked_orders)
+            )
 
     def validate_tax_id(self):
         """
@@ -368,6 +466,54 @@ class Organization(Document):
         """, self.name)[0][0] or 0
 
         return max(0, flt(self.credit_limit) - flt(used_credit))
+
+    # Tenant-Related Methods
+    def get_tenant(self):
+        """
+        Get the tenant document for this organization.
+
+        Returns:
+            Document: The Tenant document or None if not set
+        """
+        if not self.tenant:
+            return None
+        return frappe.get_doc("Tenant", self.tenant)
+
+    def get_seller_count(self):
+        """
+        Get count of seller profiles linked to this organization.
+
+        Returns:
+            int: Number of linked seller profiles
+        """
+        return frappe.db.count("Seller Profile", {"organization": self.name})
+
+    def is_tenant_active(self):
+        """
+        Check if the organization's tenant is active.
+
+        Returns:
+            bool: True if tenant exists and is active
+        """
+        if not self.tenant:
+            return False
+
+        tenant = self.get_tenant()
+        if not tenant:
+            return False
+
+        return tenant.is_active() if hasattr(tenant, "is_active") else tenant.status == "Active"
+
+    def get_tenant_name(self):
+        """
+        Get the display name of the organization's tenant.
+
+        Returns:
+            str: Tenant name or None
+        """
+        if not self.tenant:
+            return None
+        return frappe.db.get_value("Tenant", self.tenant, "tenant_name")
 
 
 # API Endpoints
