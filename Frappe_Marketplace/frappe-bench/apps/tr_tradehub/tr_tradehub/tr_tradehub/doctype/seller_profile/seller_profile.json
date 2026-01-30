@@ -31,6 +31,7 @@
     "state",
     "country",
     "postal_code",
+    "addresses",
     "tax_section",
     "tax_id",
     "tax_office",
@@ -271,6 +272,13 @@
       "fieldname": "postal_code",
       "fieldtype": "Data",
       "label": "Postal Code"
+    },
+    {
+      "description": "Multiple addresses for this seller (warehouse, shipping, billing)",
+      "fieldname": "addresses",
+      "fieldtype": "Table",
+      "label": "Addresses",
+      "options": "Address Item"
     },
     {
       "fieldname": "tax_section",
