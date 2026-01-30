@@ -15,7 +15,17 @@ required_apps = ["frappe"]
 # --------
 # Fixtures are data records exported from the database as JSON and loaded during
 # app installation. Order matters - parent DocTypes should be loaded before children.
+# Numbered fixture files (01_, 02_, etc.) ensure correct import order.
 fixtures = [
+    # Core roles and role profiles - must be loaded first
+    {
+        "doctype": "Role",
+        "filters": [["is_custom", "=", 1]]
+    },
+    {
+        "doctype": "Role Profile"
+    },
+    # Business configuration data
     {
         "doctype": "Seller Tier",
         "filters": [["status", "=", "Active"]]
@@ -110,14 +120,24 @@ fixtures = [
 # Permissions
 # -----------
 # Permissions evaluated in scripted ways
+# These hooks enable tenant-based data isolation through User Permissions
 
-# permission_query_conditions = {
-#     "Event": "frappe.desk.doctype.event.event.get_permission_query_conditions",
-# }
-#
-# has_permission = {
-#     "Event": "frappe.desk.doctype.event.event.has_permission",
-# }
+# Permission query conditions add SQL WHERE clauses to filter data by tenant
+# System Manager bypasses all restrictions, other users only see their tenant's data
+permission_query_conditions = {
+    "Seller Profile": "tr_tradehub.permissions.get_seller_permission_query",
+    "Organization": "tr_tradehub.permissions.get_organization_permission_query",
+    "Listing": "tr_tradehub.permissions.get_listing_permission_query",
+    "Order": "tr_tradehub.permissions.get_order_permission_query",
+    "Sub Order": "tr_tradehub.permissions.get_sub_order_permission_query",
+}
+
+# Has permission hooks for document-level access control
+# These are called when checking access to individual documents
+has_permission = {
+    "Seller Profile": "tr_tradehub.permissions.has_seller_permission",
+    "Organization": "tr_tradehub.permissions.has_organization_permission",
+}
 
 # DocType Class
 # ---------------
