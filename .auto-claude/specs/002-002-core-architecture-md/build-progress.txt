@@ -1,0 +1,134 @@
+=== AUTO-BUILD PROGRESS ===
+
+Project: Core Architecture and Address/Location Management
+Spec ID: 002-002-core-architecture-md
+Started: 2026-01-30
+
+Workflow Type: feature
+Rationale: Foundational feature development creating multi-tenancy infrastructure, RBAC permissions, and Turkey-specific address hierarchy. All other marketplace modules depend on this core architecture.
+
+================================================================================
+Session 1 (Planner):
+================================================================================
+- Created implementation_plan.json
+- Created project_index.json
+- Updated context.json with codebase patterns
+- Created init.sh
+- Phases: 7
+- Total subtasks: 28
+
+Phase Summary:
+- Phase 1: Tenant Configuration & User Permission Setup (3 subtasks, no dependencies)
+- Phase 2: Seller Profile & Organization Enhancement (6 subtasks, depends on phase-1)
+- Phase 3: RBAC Custom Roles & Permission Matrix (3 subtasks, depends on phase-1)
+- Phase 4: Address Hierarchy DocTypes (5 subtasks, no dependencies)
+- Phase 5: Address Child Tables & Integration (4 subtasks, depends on phase-4)
+- Phase 6: Master Data Fixtures & Import (4 subtasks, depends on phase-4)
+- Phase 7: Integration & Verification (4 subtasks, depends on phases 2,3,5,6)
+
+Services Involved:
+- tr_tradehub: Main Frappe application containing all DocTypes, fixtures, and business logic
+
+Files to Modify (Existing):
+- Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/tenant/tenant.json
+- Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/tenant/tenant.py
+- Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/seller_profile/seller_profile.json
+- Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/seller_profile/seller_profile.py
+- Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/organization/organization.json
+- Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/hooks.py
+- Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/modules.txt
+
+Files to Create (New):
+- 7 new DocTypes: City, District, Neighborhood, Phone Code, Commercial Region, Address Item, Location Item
+- 4 fixture files: 01_role.json, 02_role_profile.json, 03_city.json, 04_phone_code.json
+- permissions.py for tenant-based query conditions
+- setup_turkey_data.py for district/neighborhood import
+- Client-side JS files for cascading dropdowns
+
+Parallelism Analysis:
+- Max parallel phases: 4
+- Recommended workers: 2
+- Parallel groups:
+  1. [phase-1, phase-4] - No dependencies, different file sets
+  2. [phase-2, phase-3] - Both depend on phase-1, different files
+  3. [phase-5, phase-6] - Both depend on phase-4, different files
+- Estimated speedup: 1.8x faster than sequential
+
+Verification Strategy:
+- Risk Level: HIGH (multi-tenancy, permissions, security-critical)
+- Tests Required: unit, integration, e2e
+- Security Scanning: YES
+- Acceptance Criteria:
+  * Tenant isolation working - users only see their tenant's data
+  * Cascading dropdowns filter correctly (City→District→Neighborhood)
+  * Custom roles have correct permissions
+  * 81 Turkish cities imported correctly
+
+Critical Patterns Discovered:
+1. DocType JSON: Use title_field for display, autoname for unique IDs
+2. Child tables: Use istable: 1, no permissions array
+3. Mandatory with auto-populate: reqd: 1 + fetch_from + fetch_if_empty: 1
+4. Server validation: Always add even if client validation exists
+5. Fixture order: Numbered prefixes (01_, 02_) for dependency order
+
+=== STARTUP COMMAND ===
+
+To continue building this spec, run:
+
+  source auto-claude/.venv/bin/activate && python auto-claude/run.py --spec 002 --parallel 2
+
+Example with single worker:
+  source auto-claude/.venv/bin/activate && python auto-claude/run.py --spec 002 --parallel 1
+
+To run environment setup only:
+  cd .auto-claude/specs/002-002-core-architecture-md && ./init.sh
+
+=== END SESSION 1 ===
+
+================================================================================
+Session 2+ (Coder): IN PROGRESS
+================================================================================
+
+--- subtask-2-4 COMPLETED (2026-01-30) ---
+Task: Update Organization JSON: make tenant reqd:1, add validation dependencies
+
+Changes Made:
+- Modified: organization.json
+  - Added reqd: 1 to tenant field (mandatory for tenant isolation)
+  - Added in_list_view: 1 for better visibility in list views
+  - Updated description to clarify tenant isolation requirement
+
+Verification: PASS
+- JSON syntax validated successfully
+- tenant field now has reqd: 1
+
+Commit: f672aeb
+
+Status: CONTINUING WITH REMAINING SUBTASKS
+
+--- subtask-7-2 COMPLETED (2026-01-30) ---
+Task: Verify all DocType imports work correctly
+
+Verification Results:
+- ✓ City import: SUCCESS (tr_tradehub.tr_tradehub.doctype.city.city.City)
+- ✓ District import: SUCCESS (tr_tradehub.tr_tradehub.doctype.district.district.District)
+- ✓ Neighborhood import: SUCCESS (tr_tradehub.tr_tradehub.doctype.neighborhood.neighborhood.Neighborhood)
+- ✓ AddressItem import: SUCCESS (tr_tradehub.tr_tradehub.doctype.address_item.address_item.AddressItem)
+- ✓ LocationItem import: SUCCESS (tr_tradehub.tr_tradehub.doctype.location_item.location_item.LocationItem)
+
+JSON Validation:
+- ✓ city.json: valid
+- ✓ district.json: valid
+- ✓ neighborhood.json: valid
+- ✓ address_item.json: valid
+- ✓ location_item.json: valid
+
+All DocType modules:
+- Have proper Python class definitions inheriting from Document
+- Have valid JSON schema files
+- Include proper frappe imports and decorators
+- Follow Frappe DocType patterns
+
+Verification: PASS - All DocType imports work correctly!
+
+Status: CONTINUING WITH REMAINING SUBTASKS

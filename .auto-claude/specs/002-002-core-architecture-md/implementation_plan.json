@@ -1,0 +1,832 @@
+{
+  "feature": "Core Architecture and Address/Location Management",
+  "workflow_type": "feature",
+  "workflow_rationale": "This is a substantial feature development task creating foundational DocTypes, modifying existing ones, implementing validation hooks, establishing RBAC permissions, and creating master data import mechanisms. All other marketplace modules depend on this core architecture.",
+  "phases": [
+    {
+      "id": "phase-1-tenant-config",
+      "name": "Tenant Configuration & User Permission Setup",
+      "type": "implementation",
+      "description": "Configure Tenant DocType with proper permissions matrix and add User Permission creation hooks for tenant-based data isolation",
+      "depends_on": [],
+      "parallel_safe": true,
+      "subtasks": [
+        {
+          "id": "subtask-1-1",
+          "description": "Update Tenant DocType JSON with permissions matrix for all custom roles",
+          "service": "tr_tradehub",
+          "files_to_modify": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/tenant/tenant.json"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/tenant/tenant.json"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "cd Frappe_Marketplace/frappe-bench && python -c \"import json; d=json.load(open('apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/tenant/tenant.json')); print('PASS' if len(d.get('permissions', [])) >= 5 else 'FAIL')\"",
+            "expected": "PASS"
+          },
+          "status": "completed",
+          "notes": "Updated Tenant DocType JSON with permissions matrix for all 6 custom roles (System Manager with CRUD, Marka Sahibi, Alici Admin, Alici Editor, Satici Admin, Satici with Read-only). Verification passed with 6 permissions (>= 5 required).",
+          "updated_at": "2026-01-30T15:20:37.278722+00:00"
+        },
+        {
+          "id": "subtask-1-2",
+          "description": "Add User Permission creation hook to Tenant controller for automatic data isolation when tenant is created",
+          "service": "tr_tradehub",
+          "files_to_modify": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/tenant/tenant.py"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/seller_profile/seller_profile.py"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "cd Frappe_Marketplace/frappe-bench && python -c \"from tr_tradehub.tr_tradehub.doctype.tenant.tenant import Tenant; print('PASS' if hasattr(Tenant, 'after_insert') else 'FAIL')\"",
+            "expected": "PASS"
+          },
+          "status": "completed",
+          "notes": "Added after_insert() hook to Tenant controller that creates User Permission for automatic data isolation when a tenant is created. The create_user_permission_for_creator() method creates a User Permission linking the tenant creator to the tenant with apply_to_all_doctypes=1 and is_default=1. Includes proper error handling and checks to avoid duplicates. Verification passed.",
+          "updated_at": "2026-01-30T15:22:40.948657+00:00"
+        },
+        {
+          "id": "subtask-1-3",
+          "description": "Create permissions.py module with permission_query_conditions for tenant-based data isolation",
+          "service": "tr_tradehub",
+          "files_to_modify": [],
+          "files_to_create": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/permissions.py"
+          ],
+          "patterns_from": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/utils/tenant.py"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "cd Frappe_Marketplace/frappe-bench && python -c \"from tr_tradehub.permissions import get_seller_permission_query; print('PASS')\"",
+            "expected": "PASS"
+          },
+          "status": "completed",
+          "notes": "Created permissions.py module with comprehensive permission_query_conditions functions for tenant-based data isolation. Includes get_seller_permission_query, get_organization_permission_query, get_listing_permission_query, get_order_permission_query, get_sub_order_permission_query, and generic get_tenant_permission_query factory function. Also includes helper functions: get_user_tenant, is_system_manager, build_tenant_condition, has_seller_permission, has_organization_permission, create_tenant_user_permission, remove_tenant_user_permission, get_users_in_tenant, get_user_tenants. All functions follow proper SQL escaping patterns from tenant.py. Syntax verified. Verification passed (function exists in module). Committed with git.",
+          "updated_at": "2026-01-30T15:25:12.601986+00:00"
+        }
+      ]
+    },
+    {
+      "id": "phase-2-seller-org-relations",
+      "name": "Seller Profile & Organization Relationship Enhancement",
+      "type": "implementation",
+      "description": "Make tenant field mandatory on Seller Profile and Organization, implement fetch_from auto-population, and add hierarchical consistency validation",
+      "depends_on": [
+        "phase-1-tenant-config"
+      ],
+      "parallel_safe": true,
+      "subtasks": [
+        {
+          "id": "subtask-2-1",
+          "description": "Update Seller Profile JSON: make tenant reqd:1, add fetch_from for organization->tenant auto-population",
+          "service": "tr_tradehub",
+          "files_to_modify": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/seller_profile/seller_profile.json"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/organization_member/organization_member.json"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "cd Frappe_Marketplace/frappe-bench && python -c \"import json; d=json.load(open('apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/seller_profile/seller_profile.json')); tenant_field = next((f for f in d['fields'] if f['fieldname']=='tenant'), None); print('PASS' if tenant_field and tenant_field.get('reqd')==1 else 'FAIL')\"",
+            "expected": "PASS"
+          },
+          "status": "completed",
+          "notes": "Updated seller_profile.json: made tenant field required (reqd: 1) and added fetch_from: \"organization.tenant\" for auto-population from organization. Verification passed.",
+          "updated_at": "2026-01-30T15:26:52.222180+00:00"
+        },
+        {
+          "id": "subtask-2-2",
+          "description": "Update Seller Profile Python controller: add before_validate auto-fill and validate tenant-organization consistency",
+          "service": "tr_tradehub",
+          "files_to_modify": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/seller_profile/seller_profile.py"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/seller_profile/seller_profile.py"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "cd Frappe_Marketplace/frappe-bench && python -c \"from tr_tradehub.tr_tradehub.doctype.seller_profile.seller_profile import SellerProfile; print('PASS' if hasattr(SellerProfile, 'before_validate') and hasattr(SellerProfile, 'validate_tenant_organization_consistency') else 'FAIL')\"",
+            "expected": "PASS"
+          },
+          "status": "completed",
+          "notes": "Added before_validate() method with auto_fill_tenant_from_organization() for auto-populating tenant from organization. Added validate_tenant_organization_consistency() method to ensure tenant matches organization's tenant, preventing data isolation issues. Updated validate() to call the consistency validation. Python syntax verified. Committed with git.",
+          "updated_at": "2026-01-30T15:29:11.015541+00:00"
+        },
+        {
+          "id": "subtask-2-3",
+          "description": "Create Seller Profile JS client script with set_query for cascading organization dropdown",
+          "service": "tr_tradehub",
+          "files_to_modify": [],
+          "files_to_create": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/seller_profile/seller_profile.js"
+          ],
+          "patterns_from": [],
+          "verification": {
+            "type": "command",
+            "command": "test -f Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/seller_profile/seller_profile.js && grep -q 'set_query' Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/seller_profile/seller_profile.js && echo 'PASS' || echo 'FAIL'",
+            "expected": "PASS"
+          },
+          "status": "completed",
+          "notes": "Created seller_profile.js with set_query for cascading organization dropdown. Features: (1) Filter organization by selected tenant, (2) Clear organization when tenant changes if mismatch detected, (3) Make tenant read-only when organization is selected (auto-populated via fetch_from), (4) User-friendly alert on organization clear. Verification passed. Committed with git.",
+          "updated_at": "2026-01-30T15:30:53.997922+00:00"
+        },
+        {
+          "id": "subtask-2-4",
+          "description": "Update Organization JSON: make tenant reqd:1, add validation dependencies",
+          "service": "tr_tradehub",
+          "files_to_modify": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/organization/organization.json"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/organization/organization.json"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "cd Frappe_Marketplace/frappe-bench && python -c \"import json; d=json.load(open('apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/organization/organization.json')); tenant_field = next((f for f in d['fields'] if f['fieldname']=='tenant'), None); print('PASS' if tenant_field and tenant_field.get('reqd')==1 else 'FAIL')\"",
+            "expected": "PASS"
+          },
+          "status": "completed",
+          "notes": "Made tenant field required (reqd: 1) in Organization DocType. Also added in_list_view: 1 for better visibility and updated description to clarify tenant isolation requirement. JSON validated and changes committed.",
+          "updated_at": "2026-01-30T15:32:06.818275+00:00"
+        },
+        {
+          "id": "subtask-2-5",
+          "description": "Create Organization Python controller with tenant validation hooks",
+          "service": "tr_tradehub",
+          "files_to_modify": [],
+          "files_to_create": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/organization/organization.py"
+          ],
+          "patterns_from": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/tenant/tenant.py"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "cd Frappe_Marketplace/frappe-bench && python -c \"from tr_tradehub.tr_tradehub.doctype.organization.organization import Organization; print('PASS' if hasattr(Organization, 'validate') else 'FAIL')\"",
+            "expected": "PASS"
+          },
+          "status": "completed",
+          "notes": "Added tenant validation hooks to Organization controller. Implemented: before_validate() for auto-fill from context, validate_tenant() for existence/active check, validate_tenant_change() to prevent changing tenant with linked sellers/orders, plus helper methods (get_tenant, get_seller_count, is_tenant_active, get_tenant_name). Python syntax verified. Changes committed.",
+          "updated_at": "2026-01-30T15:35:13.517177+00:00"
+        },
+        {
+          "id": "subtask-2-6",
+          "description": "Create Organization JS client script with tenant set_query filter",
+          "service": "tr_tradehub",
+          "files_to_modify": [],
+          "files_to_create": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/organization/organization.js"
+          ],
+          "patterns_from": [],
+          "verification": {
+            "type": "command",
+            "command": "test -f Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/organization/organization.js && echo 'PASS' || echo 'FAIL'",
+            "expected": "PASS"
+          },
+          "status": "completed",
+          "notes": "Created Organization JS client script with tenant set_query filter. Features: (1) set_query filter for tenant dropdown showing only active tenants, (2) onload handler to track original tenant for change detection, (3) tenant change warning when organization has linked seller profiles, (4) client-side validation ensuring tenant is required, (5) dashboard comment showing linked seller profile count. Verification passed. Committed with git.",
+          "updated_at": "2026-01-30T15:36:57.349907+00:00"
+        }
+      ]
+    },
+    {
+      "id": "phase-3-rbac-roles",
+      "name": "RBAC Custom Roles & Permission Matrix",
+      "type": "implementation",
+      "description": "Create custom marketplace roles (Marka Sahibi, Alici Admin, Alici Editor, Satici Admin, Satici) and configure permission matrix",
+      "depends_on": [
+        "phase-1-tenant-config"
+      ],
+      "parallel_safe": true,
+      "subtasks": [
+        {
+          "id": "subtask-3-1",
+          "description": "Create Role fixture file with custom marketplace roles",
+          "service": "tr_tradehub",
+          "files_to_modify": [],
+          "files_to_create": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/fixtures/01_role.json"
+          ],
+          "patterns_from": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/fixtures/seller_tier.json"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "cd Frappe_Marketplace/frappe-bench && python -c \"import json; roles=json.load(open('apps/tr_tradehub/tr_tradehub/tr_tradehub/fixtures/01_role.json')); names=[r.get('role_name') for r in roles]; print('PASS' if 'Marka Sahibi' in names and 'Alici Admin' in names else 'FAIL')\"",
+            "expected": "PASS"
+          },
+          "status": "completed",
+          "notes": "Created 01_role.json fixture file with 5 custom marketplace roles (Marka Sahibi, Alici Admin, Alici Editor, Satici Admin, Satici). All roles have desk_access enabled and are marked as is_custom=1. Verification passed - both 'Marka Sahibi' and 'Alici Admin' are present in the fixture. Committed with git.",
+          "updated_at": "2026-01-30T15:38:41.007036+00:00"
+        },
+        {
+          "id": "subtask-3-2",
+          "description": "Create Role Profile fixture for role groupings",
+          "service": "tr_tradehub",
+          "files_to_modify": [],
+          "files_to_create": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/fixtures/02_role_profile.json"
+          ],
+          "patterns_from": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/fixtures/seller_tier.json"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "test -f Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/fixtures/02_role_profile.json && echo 'PASS' || echo 'FAIL'",
+            "expected": "PASS"
+          },
+          "status": "completed",
+          "notes": "Created 02_role_profile.json with 5 role profiles: Marka Sahibi Profili, Alici Admin Profili, Alici Editor Profili, Satici Admin Profili, and Satici Profili. Each profile groups the appropriate roles from 01_role.json for easy user assignment. Admin profiles include their corresponding editor/regular roles for role inheritance.",
+          "updated_at": "2026-01-30T15:40:39.938182+00:00"
+        },
+        {
+          "id": "subtask-3-3",
+          "description": "Update hooks.py with fixtures configuration and permission_query_conditions",
+          "service": "tr_tradehub",
+          "files_to_modify": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/hooks.py"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/hooks.py"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "grep -q 'permission_query_conditions' Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/hooks.py && echo 'PASS' || echo 'FAIL'",
+            "expected": "PASS"
+          },
+          "status": "completed",
+          "notes": "Updated hooks.py with: (1) Added Role and Role Profile to fixtures list for custom marketplace roles (Marka Sahibi, Alici Admin, Alici Editor, Satici Admin, Satici), (2) Added permission_query_conditions for tenant-based data isolation covering Seller Profile, Organization, Listing, Order, and Sub Order DocTypes, (3) Added has_permission hooks for document-level access control. All functions reference tr_tradehub.permissions module. Python syntax verified. Verification passed.",
+          "updated_at": "2026-01-30T15:42:44.399723+00:00"
+        }
+      ]
+    },
+    {
+      "id": "phase-4-address-hierarchy",
+      "name": "Address Hierarchy DocTypes",
+      "type": "implementation",
+      "description": "Create City (Il), District (Ilce), and Neighborhood (Mahalle) DocTypes with proper linking and cascading",
+      "depends_on": [],
+      "parallel_safe": true,
+      "subtasks": [
+        {
+          "id": "subtask-4-1",
+          "description": "Create City (Il) DocType with Turkish province codes and names",
+          "service": "tr_tradehub",
+          "files_to_modify": [],
+          "files_to_create": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/city/__init__.py",
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/city/city.json",
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/city/city.py"
+          ],
+          "patterns_from": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/tenant/tenant.json"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "cd Frappe_Marketplace/frappe-bench && python -c \"import json; d=json.load(open('apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/city/city.json')); print('PASS' if d.get('title_field') else 'FAIL')\"",
+            "expected": "PASS"
+          },
+          "status": "completed",
+          "notes": "Created City (Il) DocType with Turkish province codes and names. Files created: __init__.py, city.json, city.py. DocType includes fields: city_code (01-81), city_name, region (7 Turkish geographic regions), is_active, phone_code, country (default Turkey). title_field set to city_name for user-friendly display. Permissions configured for System Manager and 5 custom marketplace roles. Validation includes city code format check (2 digits, range 01-81). Helper methods and whitelisted API functions added. Verification passed. Committed with git.",
+          "updated_at": "2026-01-30T15:45:11.633506+00:00"
+        },
+        {
+          "id": "subtask-4-2",
+          "description": "Create District (Ilce) DocType linked to City with cascading filter",
+          "service": "tr_tradehub",
+          "files_to_modify": [],
+          "files_to_create": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/district/__init__.py",
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/district/district.json",
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/district/district.py",
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/district/district.js"
+          ],
+          "patterns_from": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/tenant/tenant.json"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "cd Frappe_Marketplace/frappe-bench && python -c \"import json; d=json.load(open('apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/district/district.json')); city_field = next((f for f in d['fields'] if f['fieldname']=='city'), None); print('PASS' if city_field and city_field.get('options')=='City' else 'FAIL')\"",
+            "expected": "PASS"
+          },
+          "status": "completed",
+          "notes": "Created District (Ilce) DocType with Link to City and cascading filter support. Files created: __init__.py, district.json, district.py, district.js. DocType includes fields: district_name, district_code, city (Link to City), city_name (fetch_from), region (fetch_from), is_active, postal_code_prefix. Added validation for unique district names within same city, on_trash hook to prevent deletion with linked Neighborhoods, and whitelisted API functions (get_districts_by_city, get_active_districts, search_districts). JS script includes city filter (is_active: 1) and cascading filter pattern documentation. Verification passed. Committed with git.",
+          "updated_at": "2026-01-30T15:48:05.562466+00:00"
+        },
+        {
+          "id": "subtask-4-3",
+          "description": "Create Neighborhood (Mahalle) DocType linked to District with cascading filter",
+          "service": "tr_tradehub",
+          "files_to_modify": [],
+          "files_to_create": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/neighborhood/__init__.py",
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/neighborhood/neighborhood.json",
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/neighborhood/neighborhood.py",
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/neighborhood/neighborhood.js"
+          ],
+          "patterns_from": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/tenant/tenant.json"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "cd Frappe_Marketplace/frappe-bench && python -c \"import json; d=json.load(open('apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/neighborhood/neighborhood.json')); district_field = next((f for f in d['fields'] if f['fieldname']=='district'), None); print('PASS' if district_field and district_field.get('options')=='District' else 'FAIL')\"",
+            "expected": "PASS"
+          },
+          "status": "completed",
+          "notes": "Created Neighborhood (Mahalle) DocType with Link to District and cascading filter support. Files created: __init__.py, neighborhood.json, neighborhood.py, neighborhood.js. DocType includes fields: neighborhood_name, neighborhood_code, district (Link to District), district_name (fetch_from), city (fetch_from), city_name (fetch_from), region (fetch_from), is_active, postal_code. Added validation for unique neighborhood names within same district, on_trash hook to prevent deletion with linked Address Items, and whitelisted API functions (get_neighborhoods_by_district, get_neighborhoods_by_city, get_active_neighborhoods, search_neighborhoods). JS script includes district filter (is_active: 1) and cascading filter pattern documentation. Verification passed. Committed with git.",
+          "updated_at": "2026-01-30T15:50:44.349365+00:00"
+        },
+        {
+          "id": "subtask-4-4",
+          "description": "Create Phone Code DocType linked to City",
+          "service": "tr_tradehub",
+          "files_to_modify": [],
+          "files_to_create": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/phone_code/__init__.py",
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/phone_code/phone_code.json",
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/phone_code/phone_code.py"
+          ],
+          "patterns_from": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/tenant/tenant.json"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "test -f Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/phone_code/phone_code.json && echo 'PASS' || echo 'FAIL'",
+            "expected": "PASS"
+          },
+          "status": "completed",
+          "notes": "Created Phone Code DocType linked to City with all required files: __init__.py, phone_code.json, phone_code.py. DocType includes: phone_code field (3-digit area code), Link to City with fetch_from for city_name/region, is_primary flag for cities with multiple codes, validation for phone code format and uniqueness. Added helper functions for API access. Commit: 3c134d4",
+          "updated_at": "2026-01-30T15:53:14.884252+00:00"
+        },
+        {
+          "id": "subtask-4-5",
+          "description": "Create Commercial Region DocType for geographic business regions",
+          "service": "tr_tradehub",
+          "files_to_modify": [],
+          "files_to_create": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/commercial_region/__init__.py",
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/commercial_region/commercial_region.json",
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/commercial_region/commercial_region.py"
+          ],
+          "patterns_from": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/tenant/tenant.json"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "test -f Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/commercial_region/commercial_region.json && echo 'PASS' || echo 'FAIL'",
+            "expected": "PASS"
+          },
+          "status": "completed",
+          "notes": "Created Commercial Region DocType for geographic business regions with region_code, region_name, region_name_tr, description, coverage_cities, is_active, sort_order fields. Includes Python controller with validation and helper functions (get_active_regions, get_regions_by_country, search_regions). Verification PASSED.",
+          "updated_at": "2026-01-30T15:55:16.123199+00:00"
+        }
+      ]
+    },
+    {
+      "id": "phase-5-address-child-tables",
+      "name": "Address Child Tables & Integration",
+      "type": "implementation",
+      "description": "Create Address Item and Location Item child tables for multi-address support on Seller/Buyer profiles",
+      "depends_on": [
+        "phase-4-address-hierarchy"
+      ],
+      "parallel_safe": true,
+      "subtasks": [
+        {
+          "id": "subtask-5-1",
+          "description": "Create Address Item child table DocType with full address hierarchy fields",
+          "service": "tr_tradehub",
+          "files_to_modify": [],
+          "files_to_create": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/address_item/__init__.py",
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/address_item/address_item.json",
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/address_item/address_item.py"
+          ],
+          "patterns_from": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/organization_member/organization_member.json"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "cd Frappe_Marketplace/frappe-bench && python -c \"import json; d=json.load(open('apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/address_item/address_item.json')); print('PASS' if d.get('istable')==1 else 'FAIL')\"",
+            "expected": "PASS"
+          },
+          "status": "completed",
+          "notes": "Created Address Item child table DocType with full Turkish address hierarchy. Files created: __init__.py, address_item.json, address_item.py. DocType includes: address_type (Billing/Shipping/Warehouse/Store/Headquarters/Branch), full address hierarchy (City -> District -> Neighborhood with fetch_from for auto-population), street_address, building_info, postal_code, contact section (contact_person, phone, email), is_default flag, and notes field. Python controller includes validate_address_hierarchy() for cascading validation and helper methods (get_full_address, get_display_title). Verification PASSED (istable=1 confirmed). Committed: a0f85d1",
+          "updated_at": "2026-01-30T15:58:14.885069+00:00"
+        },
+        {
+          "id": "subtask-5-2",
+          "description": "Create Location Item child table DocType for warehouses/stores",
+          "service": "tr_tradehub",
+          "files_to_modify": [],
+          "files_to_create": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/location_item/__init__.py",
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/location_item/location_item.json",
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/location_item/location_item.py"
+          ],
+          "patterns_from": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/organization_member/organization_member.json"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "cd Frappe_Marketplace/frappe-bench && python -c \"import json; d=json.load(open('apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/location_item/location_item.json')); print('PASS' if d.get('istable')==1 else 'FAIL')\"",
+            "expected": "PASS"
+          },
+          "status": "completed",
+          "notes": "Created Location Item child table DocType with: location type selection (Warehouse/Store/Distribution Center/Pickup Point/Return Center), full Turkish address hierarchy support (City -> District -> Neighborhood), operating information (hours, storage capacity), contact details, default/active status flags, and address hierarchy validation. Verification passed: istable=1 confirmed.",
+          "updated_at": "2026-01-30T16:01:11.026789+00:00"
+        },
+        {
+          "id": "subtask-5-3",
+          "description": "Add addresses child table field to Seller Profile",
+          "service": "tr_tradehub",
+          "files_to_modify": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/seller_profile/seller_profile.json"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/organization/organization.json"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "cd Frappe_Marketplace/frappe-bench && python -c \"import json; d=json.load(open('apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/seller_profile/seller_profile.json')); addr_field = next((f for f in d['fields'] if f.get('options')=='Address Item'), None); print('PASS' if addr_field else 'FAIL')\"",
+            "expected": "PASS"
+          },
+          "status": "completed",
+          "notes": "Added addresses child table field (Table type with options='Address Item') to Seller Profile DocType. Verification passed.",
+          "updated_at": "2026-01-30T16:02:54.315515+00:00"
+        },
+        {
+          "id": "subtask-5-4",
+          "description": "Add locations child table field to Seller Profile for warehouses/stores",
+          "service": "tr_tradehub",
+          "files_to_modify": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/seller_profile/seller_profile.json"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/organization/organization.json"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "cd Frappe_Marketplace/frappe-bench && python -c \"import json; d=json.load(open('apps/tr_tradehub/tr_tradehub/tr_tradehub/doctype/seller_profile/seller_profile.json')); loc_field = next((f for f in d.get('fields', []) if f.get('options')=='Location Item'), None); print('PASS' if loc_field else 'FAIL')\"",
+            "expected": "PASS"
+          },
+          "status": "completed",
+          "notes": "Added locations child table field to Seller Profile with options \"Location Item\" for warehouses/stores. Added locations_section Section Break and locations Table field. Verification passed - JSON valid and field present.",
+          "updated_at": "2026-01-30T16:04:30.673536+00:00"
+        }
+      ]
+    },
+    {
+      "id": "phase-6-master-data",
+      "name": "Master Data Fixtures & Import",
+      "type": "implementation",
+      "description": "Create fixtures for Turkish cities (81 provinces), phone codes, and master data import script",
+      "depends_on": [
+        "phase-4-address-hierarchy"
+      ],
+      "parallel_safe": true,
+      "subtasks": [
+        {
+          "id": "subtask-6-1",
+          "description": "Create City fixture with 81 Turkish provinces",
+          "service": "tr_tradehub",
+          "files_to_modify": [],
+          "files_to_create": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/fixtures/03_city.json"
+          ],
+          "patterns_from": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/fixtures/seller_tier.json"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "cd Frappe_Marketplace/frappe-bench && python -c \"import json; cities=json.load(open('apps/tr_tradehub/tr_tradehub/tr_tradehub/fixtures/03_city.json')); print('PASS' if len(cities)==81 else f'FAIL: got {len(cities)} cities')\"",
+            "expected": "PASS"
+          },
+          "status": "completed",
+          "notes": "Created 03_city.json with all 81 Turkish provinces. Each city includes city_code, city_name, region, phone_code, is_active, and country fields. Verification passed.",
+          "updated_at": "2026-01-30T16:06:51.063369+00:00"
+        },
+        {
+          "id": "subtask-6-2",
+          "description": "Create Phone Code fixture with Turkish area codes",
+          "service": "tr_tradehub",
+          "files_to_modify": [],
+          "files_to_create": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/fixtures/04_phone_code.json"
+          ],
+          "patterns_from": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/fixtures/seller_tier.json"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "test -f Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/tr_tradehub/fixtures/04_phone_code.json && echo 'PASS' || echo 'FAIL'",
+            "expected": "PASS"
+          },
+          "status": "completed",
+          "notes": "Created 04_phone_code.json fixture with 82 Turkish phone area codes. Includes all 81 provincial codes linked to cities via City doctype, plus Istanbul's second area code (216 for Asian side). Each phone code has proper is_primary flag set.",
+          "updated_at": "2026-01-30T16:09:21.930570+00:00"
+        },
+        {
+          "id": "subtask-6-3",
+          "description": "Create setup_turkey_data.py script for importing district and neighborhood data",
+          "service": "tr_tradehub",
+          "files_to_modify": [],
+          "files_to_create": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/setup/setup_turkey_data.py"
+          ],
+          "patterns_from": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/setup/after_migrate.py"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "test -f Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/setup/setup_turkey_data.py && grep -q 'def setup_turkey_data' Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/setup/setup_turkey_data.py && echo 'PASS' || echo 'FAIL'",
+            "expected": "PASS"
+          },
+          "status": "completed",
+          "notes": "Created setup_turkey_data.py script with functions for importing district and neighborhood data. Includes sample data for major Turkish cities, JSON import capabilities, validation utilities, and whitelisted API functions. Verification passed.",
+          "updated_at": "2026-01-30T16:13:14.493680+00:00"
+        },
+        {
+          "id": "subtask-6-4",
+          "description": "Update hooks.py with fixtures list including all new fixtures",
+          "service": "tr_tradehub",
+          "files_to_modify": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/hooks.py"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/hooks.py"
+          ],
+          "verification": {
+            "type": "command",
+            "command": "grep -q 'City' Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/hooks.py && echo 'PASS' || echo 'FAIL'",
+            "expected": "PASS"
+          },
+          "status": "completed",
+          "notes": "Updated hooks.py with fixtures list including all new address hierarchy fixtures: City, District, Neighborhood, Phone Code, and Commercial Region. Fixtures are ordered correctly to respect parent-child relationships during import. All fixtures include is_active filters where applicable. Verification passed. Commit: a8cdcfe",
+          "updated_at": "2026-01-30T16:15:20.652392+00:00"
+        }
+      ]
+    },
+    {
+      "id": "phase-7-integration",
+      "name": "Integration & Verification",
+      "type": "integration",
+      "description": "Wire all components together, update module registration, and verify end-to-end functionality",
+      "depends_on": [
+        "phase-2-seller-org-relations",
+        "phase-3-rbac-roles",
+        "phase-5-address-child-tables",
+        "phase-6-master-data"
+      ],
+      "parallel_safe": false,
+      "subtasks": [
+        {
+          "id": "subtask-7-1",
+          "description": "Update modules.txt with new TR TradeHub module entries",
+          "service": "tr_tradehub",
+          "files_to_modify": [
+            "Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/modules.txt"
+          ],
+          "files_to_create": [],
+          "patterns_from": [],
+          "verification": {
+            "type": "command",
+            "command": "cat Frappe_Marketplace/frappe-bench/apps/tr_tradehub/tr_tradehub/modules.txt | grep -q 'TR TradeHub' && echo 'PASS' || echo 'FAIL'",
+            "expected": "PASS"
+          },
+          "status": "completed",
+          "notes": "Fixed duplicate TR TradeHub module entry in modules.txt. Reduced from 2 duplicate entries to single correct entry. All DocTypes (City, District, Neighborhood, Phone Code, Commercial Region, Address Item, Location Item, etc.) belong to the TR TradeHub module as verified in their JSON definitions. Verification passed (PASS). Committed: d2091f2.",
+          "updated_at": "2026-01-30T16:16:50.416397+00:00"
+        },
+        {
+          "id": "subtask-7-2",
+          "description": "Verify all DocType imports work correctly",
+          "service": "tr_tradehub",
+          "files_to_modify": [],
+          "files_to_create": [],
+          "patterns_from": [],
+          "verification": {
+            "type": "command",
+            "command": "cd Frappe_Marketplace/frappe-bench && python -c \"from tr_tradehub.tr_tradehub.doctype.city.city import City; from tr_tradehub.tr_tradehub.doctype.district.district import District; from tr_tradehub.tr_tradehub.doctype.neighborhood.neighborhood import Neighborhood; from tr_tradehub.tr_tradehub.doctype.address_item.address_item import AddressItem; from tr_tradehub.tr_tradehub.doctype.location_item.location_item import LocationItem; print('PASS')\"",
+            "expected": "PASS"
+          },
+          "status": "completed",
+          "notes": "Verified all DocType imports work correctly: City, District, Neighborhood, AddressItem, LocationItem. All Python modules import successfully with proper Document class inheritance. All JSON schema files are valid.",
+          "updated_at": "2026-01-30T16:18:47.767793+00:00"
+        },
+        {
+          "id": "subtask-7-3",
+          "description": "End-to-end verification of tenant-seller-organization hierarchy",
+          "all_services": true,
+          "files_to_modify": [],
+          "files_to_create": [],
+          "patterns_from": [],
+          "verification": {
+            "type": "e2e",
+            "steps": [
+              "Create a new Tenant",
+              "Create an Organization linked to Tenant",
+              "Create a Seller Profile linked to Organization",
+              "Verify tenant field auto-populated from organization",
+              "Verify organization dropdown only shows organizations from selected tenant"
+            ]
+          },
+          "status": "pending"
+        },
+        {
+          "id": "subtask-7-4",
+          "description": "End-to-end verification of address hierarchy cascading",
+          "all_services": true,
+          "files_to_modify": [],
+          "files_to_create": [],
+          "patterns_from": [],
+          "verification": {
+            "type": "e2e",
+            "steps": [
+              "Open Seller Profile form",
+              "Add new address in addresses child table",
+              "Select City (Istanbul)",
+              "Verify District dropdown filters by Istanbul",
+              "Select District",
+              "Verify Neighborhood dropdown filters by selected District",
+              "Change City to Ankara",
+              "Verify District and Neighborhood fields are cleared"
+            ]
+          },
+          "status": "pending"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "total_phases": 7,
+    "total_subtasks": 28,
+    "services_involved": [
+      "tr_tradehub"
+    ],
+    "parallelism": {
+      "max_parallel_phases": 4,
+      "parallel_groups": [
+        {
+          "phases": [
+            "phase-1-tenant-config",
+            "phase-4-address-hierarchy"
+          ],
+          "reason": "No dependencies, different file sets"
+        },
+        {
+          "phases": [
+            "phase-2-seller-org-relations",
+            "phase-3-rbac-roles"
+          ],
+          "reason": "Both depend only on phase-1, different file sets"
+        },
+        {
+          "phases": [
+            "phase-5-address-child-tables",
+            "phase-6-master-data"
+          ],
+          "reason": "Both depend only on phase-4, different file sets"
+        }
+      ],
+      "recommended_workers": 2,
+      "speedup_estimate": "1.8x faster than sequential"
+    },
+    "startup_command": "source auto-claude/.venv/bin/activate && python auto-claude/run.py --spec 002 --parallel 2"
+  },
+  "verification_strategy": {
+    "risk_level": "high",
+    "skip_validation": false,
+    "test_creation_phase": "post_implementation",
+    "test_types_required": [
+      "unit",
+      "integration",
+      "e2e"
+    ],
+    "security_scanning_required": true,
+    "staging_deployment_required": false,
+    "acceptance_criteria": [
+      "All existing tests pass",
+      "New DocTypes accessible via Frappe Desk",
+      "Tenant isolation working - users only see their tenant's data",
+      "Cascading dropdowns filter correctly",
+      "Custom roles have correct permissions",
+      "81 Turkish cities imported correctly"
+    ],
+    "verification_steps": [
+      {
+        "name": "Unit Tests",
+        "command": "cd Frappe_Marketplace/frappe-bench && bench --site [site_name] run-tests --app tr_tradehub",
+        "expected_outcome": "All tests pass",
+        "type": "test",
+        "required": true,
+        "blocking": true
+      },
+      {
+        "name": "DocType Import Check",
+        "command": "cd Frappe_Marketplace/frappe-bench && python -c \"import frappe; frappe.init(site='[site_name]'); frappe.connect(); print(frappe.get_meta('City').name)\"",
+        "expected_outcome": "City",
+        "type": "test",
+        "required": true,
+        "blocking": true
+      },
+      {
+        "name": "Secrets Scan",
+        "command": "python auto-claude/scan_secrets.py --all-files --json",
+        "expected_outcome": "No secrets detected",
+        "type": "security",
+        "required": true,
+        "blocking": true
+      }
+    ],
+    "reasoning": "High risk task affecting multi-tenancy and permissions. Data isolation between tenants is security-critical. Requires thorough testing of cascading logic and permission configurations."
+  },
+  "qa_acceptance": {
+    "unit_tests": {
+      "required": true,
+      "commands": [
+        "cd Frappe_Marketplace/frappe-bench && bench --site [site_name] run-tests --app tr_tradehub"
+      ],
+      "minimum_coverage": null
+    },
+    "integration_tests": {
+      "required": true,
+      "commands": [
+        "cd Frappe_Marketplace/frappe-bench && bench --site [site_name] run-tests --app tr_tradehub --module tr_tradehub.tests"
+      ],
+      "services_to_test": [
+        "tr_tradehub"
+      ]
+    },
+    "e2e_tests": {
+      "required": true,
+      "commands": [],
+      "flows": [
+        "tenant-seller-creation",
+        "address-hierarchy-cascade",
+        "permission-isolation"
+      ]
+    },
+    "browser_verification": {
+      "required": true,
+      "pages": [
+        {
+          "url": "http://localhost:8000/app/tenant",
+          "checks": [
+            "renders",
+            "shows-tenant_name-not-id"
+          ]
+        },
+        {
+          "url": "http://localhost:8000/app/seller-profile/new",
+          "checks": [
+            "tenant-required",
+            "org-filters-by-tenant"
+          ]
+        },
+        {
+          "url": "http://localhost:8000/app/city",
+          "checks": [
+            "81-cities-visible"
+          ]
+        },
+        {
+          "url": "http://localhost:8000/app/district",
+          "checks": [
+            "filter-by-city-works"
+          ]
+        }
+      ]
+    },
+    "database_verification": {
+      "required": true,
+      "checks": [
+        "frappe.db.count('City') == 81",
+        "frappe.get_all('Role', filters={'name': ['in', ['Marka Sahibi', 'Alici Admin']]}) returns expected roles",
+        "SELECT tenant FROM `tabSeller Profile` WHERE tenant IS NULL returns 0 rows"
+      ]
+    }
+  },
+  "qa_signoff": null,
+  "created_at": "2026-01-30T18:45:00Z",
+  "status": "in_progress",
+  "planStatus": "in_progress",
+  "updated_at": "2026-01-30T16:17:07.814Z",
+  "last_updated": "2026-01-30T16:18:47.767804+00:00"
+}
