@@ -439,3 +439,65 @@ Bidirectional Dependencies Noted:
 Status: COMPLETED - All dependency chains verified correct
 
 === END SESSION 10 ===
+
+=== SESSION 11 (Coder) ===
+Started: 2026-01-31
+
+Subtask: subtask-5-2
+Phase: Cross-Reference Validation
+Description: Verify terminology consistency (Frappe terms, DocType references) across all 4 files
+
+Verification Method:
+Compared "Frappe Terminolojisi Referansları" tables across all 4 catalog files
+
+Common Terms Analysis:
+
+1. `Link Field`:
+   - 004: "Başka DocType'a referans"
+   - 005: "Başka DocType'a referans (Warehouse, Price List)"
+   - 006: "Başka DocType'a referans (parent_attribute_set)"
+   - 007: "Başka DocType'a referans (seller, tenant)"
+   Result: ✓ CONSISTENT - Core definition same with context-specific examples
+
+2. `Child Table`:
+   - 004: "DocType içinde tablo yapısı"
+   - 005: "DocType içinde tablo yapısı"
+   - 006: "DocType içinde tablo yapısı (Attribute Item)"
+   - 007: "DocType içinde tablo yapısı (Product Media)"
+   Result: ✓ CONSISTENT - Core definition same with context-specific examples
+
+3. `Table MultiSelect`:
+   - 005: "Çoklu seçim için tablo alan tipi"
+   - 006: "Çoklu seçim için tablo alan tipi"
+   Result: ✓ CONSISTENT - Identical definitions
+
+4. `User Permission`:
+   - 002: "Kullanıcı bazlı veri filtreleme"
+   - 007: "Kullanıcı bazlı veri filtreleme"
+   Result: ✓ CONSISTENT - Identical definitions
+
+Issues Found and Fixed:
+
+1. `Attach` inconsistency:
+   - 004 (before): "Dosya yükleme alanı"
+   - 007: "Dosya yükleme alan tipi"
+   Fix: Updated 004 to "Dosya yükleme alan tipi" for consistency
+
+2. `Server Script` inconsistency:
+   - 005: "Sunucu tarafı Python hook'ları"
+   - 007 (before): "Sunucu tarafı Python logic"
+   Fix: Updated 007 to "Sunucu tarafı Python hook'ları" for consistency
+
+Files Modified:
+- 004-catalog-categories.md (line 126): `Attach` definition standardized
+- 007-catalog-media-assets.md (line 150): `Server Script` definition standardized
+
+Context-Specific Terms (Valid Variation):
+- `is_tree`, `parent_field`, `nsm_parent_field`, `tree_view` - Only in 004 (category-specific)
+- `Computed Field`, `Naming Series`, `UOM` - Only in 005 (SKU-specific)
+- `Workflow`, `Controller Hooks`, `Select Field` - Only in 006 (attribute-specific)
+- `Attach Image`, `Frappe Page` - Only in 007 (media-specific)
+
+Status: COMPLETED - 2 inconsistencies fixed, all terminology now aligned
+
+=== END SESSION 11 ===

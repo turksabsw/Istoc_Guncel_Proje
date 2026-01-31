@@ -326,7 +326,9 @@
             "type": "manual",
             "instructions": "Check Frappe terminology tables in each file are consistent. Common terms (Link Field, Child Table, is_tree, etc.) should have matching definitions"
           },
-          "status": "pending"
+          "status": "completed",
+          "notes": "Verified Frappe terminology consistency across all 4 catalog files. Common terms (Link Field, Child Table, Table MultiSelect, User Permission) had consistent core definitions. Found and fixed 2 minor inconsistencies: 1) `Attach` in 004 changed from 'Dosya yükleme alanı' to 'Dosya yükleme alan tipi' to match 007, 2) `Server Script` in 007 changed from 'Sunucu tarafı Python logic' to 'Sunucu tarafı Python hook'ları' to match 005. Context-specific terms (is_tree, Workflow, Attach Image, etc.) are appropriately unique to their respective files.",
+          "updated_at": "2026-01-31T11:27:52.869675+00:00"
         },
         {
           "id": "subtask-5-3",
@@ -449,6 +451,6 @@
   "qa_signoff": null,
   "status": "in_progress",
   "planStatus": "in_progress",
-  "updated_at": "2026-01-31T11:23:48.517Z",
-  "last_updated": "2026-01-31T11:24:32.964919+00:00"
+  "updated_at": "2026-01-31T11:25:59.804Z",
+  "last_updated": "2026-01-31T11:27:52.869684+00:00"
 }

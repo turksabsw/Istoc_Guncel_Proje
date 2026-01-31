@@ -147,7 +147,7 @@ tr_trade_hub/
 | `Child Table` | DocType içinde tablo yapısı (Product Media) |
 | `User Permission` | Kullanıcı bazlı veri filtreleme |
 | `Frappe Page` | Özel sayfa oluşturma (media library) |
-| `Server Script` | Sunucu tarafı Python logic |
+| `Server Script` | Sunucu tarafı Python hook'ları |
 
 ### Medya Tipi Seçenekleri
 

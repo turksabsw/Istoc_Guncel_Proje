@@ -123,7 +123,7 @@ tr_trade_hub/
 | `tree_view` | Frappe'nin yerleşik ağaç görünümü |
 | `Child Table` | DocType içinde tablo yapısı |
 | `Link Field` | Başka DocType'a referans |
-| `Attach` | Dosya yükleme alanı |
+| `Attach` | Dosya yükleme alan tipi |
 
 ### Kategori Şablon Parametreleri
 
