@@ -143,18 +143,18 @@ tr_trade_hub/
 
 ### Kabul Kriterleri
 
-1. Seller Metrics DocType oluşturulabilmeli ve satıcıya bağlanabilmeli
-2. Satıcı metrikleri otomatik olarak hesaplanabilmeli (scheduled job)
-3. Performans puanı 0-100 arasında doğru hesaplanmalı
-4. Metrikler periyodik olarak güncellenebilmeli (daily/weekly/monthly)
-5. Seller Tag Rule DocType oluşturulabilmeli
-6. Tag kuralları JSON formatında da tanımlanabilmeli
-7. Koşullar AND/OR mantığıyla değerlendirilmeli
-8. Koşullar sağlandığında otomatik tag atanmalı
-9. Aynı tag rule yapısı alıcı için de çalışmalı (polymorphic)
-10. Performans değişikliğinde bildirim gönderilmeli
-11. Metrik raporu oluşturulabilmeli
-12. Tag dağılımı görüntülenebilmeli
+1. `Seller Metrics` DocType oluşturulabilmeli ve `seller` Link Field ile `Seller` DocType'a bağlanabilmeli
+2. Satıcı metrikleri otomatik olarak hesaplanabilmeli (`hooks.py` scheduler_events ile `update_seller_metrics` job günlük/haftalık tetiklenmeli)
+3. Performans puanı 0-100 arasında doğru hesaplanmalı (`performance_score` computed field, ağırlıklı formül: rating %30, teslimat %25, iade %20, hacim %15, yanıt süresi %10)
+4. Metrikler periyodik olarak güncellenebilmeli (`calculation_period` Select Field: daily/weekly/monthly/yearly, `last_calculated` Datetime Field ile takip)
+5. `Seller Tag Rule` DocType oluşturulabilmeli (`Tag Rule Condition` Child Table, `target_doctype` Select Field, `tag_to_assign` Link Field, `is_active` Checkbox, `priority` Int Field içermeli)
+6. Tag kuralları JSON formatında da tanımlanabilmeli (`conditions_json` Text Field ile karmaşık kurallar desteklenmeli)
+7. Koşullar AND/OR mantığıyla değerlendirilmeli (`Tag Rule Condition` tablosunda `logic_operator` field: AND/OR)
+8. Koşullar sağlandığında otomatik tag atanmalı (on_save hook ve `evaluate_tag_rules` scheduled job ile değerlendirme)
+9. Aynı tag rule yapısı alıcı için de çalışmalı (`target_doctype` Select Field: Seller/Buyer seçimi ile polymorphic yapı)
+10. Performans değişikliğinde bildirim gönderilmeli (Notification DocType ile threshold aşımında e-posta/sistem bildirimi)
+11. Metrik raporu oluşturulabilmeli (`seller_performance_report` Report Builder raporu ile satıcı performans analizi)
+12. Tag dağılımı görüntülenebilmeli (`tag_distribution_report` raporu ve dashboard widget ile tag istatistikleri)
 
 ## Notlar
 
