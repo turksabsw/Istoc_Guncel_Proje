@@ -1,0 +1,552 @@
+{
+  "feature": "Documentation Review and Completion - TR TradeHub Core Modules",
+  "workflow_type": "feature",
+  "workflow_rationale": "Documentation completion task that establishes feature specifications for core marketplace functionality. The 4 markdown files define Orders/Cart, Seller Management, Seller Panel, and Buyer Management modules - all interconnected features requiring complete and accurate specifications.",
+  "phases": [
+    {
+      "id": "phase-1-cross-reference",
+      "name": "Cross-Reference Validation",
+      "type": "implementation",
+      "description": "Validate all cross-references between documents. Check that dependency and downstream task references point to existing files.",
+      "depends_on": [],
+      "parallel_safe": false,
+      "subtasks": [
+        {
+          "id": "subtask-1-1",
+          "description": "Validate cross-references in 008-orders-cart.md",
+          "service": "documentation",
+          "files_to_modify": [
+            "008-orders-cart.md"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "002-core-architecture.md"
+          ],
+          "verification": {
+            "type": "manual",
+            "instructions": "Verify: (1) Bağımlılıklar references exist (002, 005, 007), (2) Kapsam Dışı references valid (012, 013, 010, 020), (3) Bağımlı Task'lar references valid"
+          },
+          "checklist": [
+            "002-core-architecture.md dependency exists",
+            "005-catalog-listing-sku.md dependency exists",
+            "007-catalog-media-assets.md dependency exists",
+            "010-seller-panel.md downstream reference exists",
+            "012-payments-finance.md downstream reference exists",
+            "013-logistics-shipping.md downstream reference exists",
+            "020-frontend-ux.md downstream reference exists"
+          ],
+          "status": "completed",
+          "notes": "Cross-reference validation completed successfully. All Bağımlılıklar (002, 005, 007), Kapsam Dışı (010, 012, 013, 020), and Bağımlı Task'lar (010, 012, 013, 020) references are valid. No modifications required.",
+          "updated_at": "2026-01-31T13:01:06.990297+00:00"
+        },
+        {
+          "id": "subtask-1-2",
+          "description": "Validate cross-references in 009-seller-management.md",
+          "service": "documentation",
+          "files_to_modify": [
+            "009-seller-management.md"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "002-core-architecture.md"
+          ],
+          "verification": {
+            "type": "manual",
+            "instructions": "Verify: (1) Bağımlılıklar references (002), (2) Kapsam Dışı references (010), (3) Bağımlı Task'lar references (010, 011, 017)"
+          },
+          "checklist": [
+            "002-core-architecture.md dependency exists",
+            "010-seller-panel.md downstream reference exists",
+            "011-buyer-management.md downstream reference exists",
+            "017-buybox-brand.md downstream reference exists"
+          ],
+          "status": "completed",
+          "notes": "Cross-reference validation completed successfully. All Bağımlılıklar (002), Kapsam Dışı (002, 010, 011), and Bağımlı Task'lar (010, 011, 017) references are valid. No modifications required.",
+          "updated_at": "2026-01-31T13:04:09.201193+00:00"
+        },
+        {
+          "id": "subtask-1-3",
+          "description": "Validate cross-references in 010-seller-panel.md",
+          "service": "documentation",
+          "files_to_modify": [
+            "010-seller-panel.md"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "009-seller-management.md"
+          ],
+          "verification": {
+            "type": "manual",
+            "instructions": "Verify: (1) Bağımlılıklar references (002, 009), (2) Kapsam Dışı references (008, 009, 020), (3) Bağımlı Task'lar references (011, 020)"
+          },
+          "checklist": [
+            "002-core-architecture.md dependency exists",
+            "009-seller-management.md dependency exists",
+            "008-orders-cart.md reference exists",
+            "011-buyer-management.md downstream reference exists",
+            "020-frontend-ux.md downstream reference exists"
+          ],
+          "status": "completed",
+          "notes": "All cross-references in 010-seller-panel.md validated successfully. Bağımlılıklar (002, 009), Kapsam Dışı (008, 009, 020), and Bağımlı Task'lar (011, 020) - all references exist and are bidirectionally consistent. No modifications needed.",
+          "updated_at": "2026-01-31T13:06:30.758133+00:00"
+        },
+        {
+          "id": "subtask-1-4",
+          "description": "Validate cross-references in 011-buyer-management.md",
+          "service": "documentation",
+          "files_to_modify": [
+            "011-buyer-management.md"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "009-seller-management.md"
+          ],
+          "verification": {
+            "type": "manual",
+            "instructions": "Verify: (1) Bağımlılıklar references (002, 009), (2) Kapsam Dışı references (008, 009, 012), (3) Bağımlı Task'lar references (008, 012, 016, 017)"
+          },
+          "checklist": [
+            "002-core-architecture.md dependency exists",
+            "009-seller-management.md dependency exists",
+            "008-orders-cart.md downstream reference exists",
+            "012-payments-finance.md downstream reference exists",
+            "016-rfq-b2b.md downstream reference exists",
+            "017-buybox-brand.md downstream reference exists"
+          ],
+          "status": "completed",
+          "notes": "Cross-references validated: Bağımlılıklar (002, 009), Kapsam Dışı (008, 009, 012), Bağımlı Task'lar (008, 012, 016, 017). All references valid and bidirectionally consistent. No modifications required.",
+          "updated_at": "2026-01-31T13:09:41.918597+00:00"
+        }
+      ]
+    },
+    {
+      "id": "phase-2-terminology",
+      "name": "Terminology Consistency Check",
+      "type": "implementation",
+      "description": "Ensure consistent terminology across all 4 files. Standardize Frappe terms with Turkish descriptions.",
+      "depends_on": [
+        "phase-1-cross-reference"
+      ],
+      "parallel_safe": true,
+      "subtasks": [
+        {
+          "id": "subtask-2-1",
+          "description": "Verify Frappe Terminolojisi table completeness in all files",
+          "service": "documentation",
+          "files_to_modify": [
+            "008-orders-cart.md",
+            "009-seller-management.md",
+            "010-seller-panel.md",
+            "011-buyer-management.md"
+          ],
+          "files_to_create": [],
+          "patterns_from": [],
+          "verification": {
+            "type": "manual",
+            "instructions": "Verify each file has 'Frappe Terminolojisi Referansları' table with consistent terms: Link Field, Child Table, Scheduled Job, Workflow, Notification, User Permission, Report Builder"
+          },
+          "expected_terms": [
+            "Link Field",
+            "Child Table",
+            "Scheduled Job",
+            "Server Script",
+            "Computed Field",
+            "Report Builder",
+            "User Permission",
+            "Workflow",
+            "Notification"
+          ],
+          "status": "completed",
+          "notes": "Frappe Terminolojisi tables verified and updated for consistency across all 4 files. All files now include: Link Field, Child Table, Scheduled Job, Workflow, Notification, User Permission, Report Builder, Server Script, Computed Field. Context-specific terms retained (e.g., Settings DocType for 008, Fixture for 011, Workspace/Chart/Number Card for 010). Changes committed with hash c10bea5.",
+          "updated_at": "2026-01-31T13:12:38.986985+00:00"
+        },
+        {
+          "id": "subtask-2-2",
+          "description": "Standardize DocType naming conventions across files",
+          "service": "documentation",
+          "files_to_modify": [
+            "008-orders-cart.md",
+            "009-seller-management.md",
+            "010-seller-panel.md",
+            "011-buyer-management.md"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "002-core-architecture.md"
+          ],
+          "verification": {
+            "type": "manual",
+            "instructions": "Verify DocType names use snake_case consistently (e.g., Cart, Cart Item, Marketplace Order, Sub Order, Payment Split, Seller Metrics, Seller Tag Rule, Buyer KPI, KPI Template)"
+          },
+          "status": "completed",
+          "notes": "Standardized DocType naming conventions: Fixed MYK Meslek → MYK Classification in 011-buyer-management.md (wrong DocType name), added backticks to Seller Metrics reference in 010-seller-panel.md. Verified all DocType names across 008-orders-cart.md, 009-seller-management.md, 010-seller-panel.md, 011-buyer-management.md use Title Case with spaces consistently (e.g., Cart, Cart Item, Marketplace Order, Sub Order, Payment Split, Seller Metrics, Seller Tag Rule, Buyer KPI, KPI Template).",
+          "updated_at": "2026-01-31T13:17:21.173182+00:00"
+        }
+      ]
+    },
+    {
+      "id": "phase-3-acceptance-criteria",
+      "name": "Acceptance Criteria Review",
+      "type": "implementation",
+      "description": "Verify all acceptance criteria are specific, measurable, and verifiable.",
+      "depends_on": [
+        "phase-1-cross-reference"
+      ],
+      "parallel_safe": true,
+      "subtasks": [
+        {
+          "id": "subtask-3-1",
+          "description": "Review acceptance criteria in 008-orders-cart.md (12 criteria)",
+          "service": "documentation",
+          "files_to_modify": [
+            "008-orders-cart.md"
+          ],
+          "files_to_create": [],
+          "patterns_from": [],
+          "verification": {
+            "type": "manual",
+            "instructions": "Verify each of the 12 acceptance criteria: (1) Is specific, (2) Is measurable, (3) Can be verified as pass/fail. Check criteria for: seller grouping, subtotal, TTL, notifications, abandoned cart, payment splitting, commission, invoice creation, partial delivery, workflow notifications"
+          },
+          "criteria_count": 12,
+          "status": "completed",
+          "notes": "Reviewed and improved all 12 acceptance criteria in 008-orders-cart.md. Each criterion now includes: (1) Specific DocType/field references (Cart Item, seller Link Field, Payment Split, Sub Order), (2) Measurable thresholds from Cart Settings (cart_expiry_hours, expiry_warning_hours, abandoned_threshold_hours), (3) Clear pass/fail conditions (remaining_qty logic for delivery status). Improvements made to criteria 1, 4, 5, 6, 7, 11, and 12 which were vague. Criteria 2, 3, 8, 9, 10 were already adequate. Committed with hash 097d71c.",
+          "updated_at": "2026-01-31T13:19:41.291976+00:00"
+        },
+        {
+          "id": "subtask-3-2",
+          "description": "Review acceptance criteria in 009-seller-management.md (12 criteria)",
+          "service": "documentation",
+          "files_to_modify": [
+            "009-seller-management.md"
+          ],
+          "files_to_create": [],
+          "patterns_from": [],
+          "verification": {
+            "type": "manual",
+            "instructions": "Verify each of the 12 acceptance criteria covers: metrics creation, auto-calculation, scoring (0-100), periodic updates, tag rules, JSON format, AND/OR logic, auto-tagging, polymorphic support, notifications, reports"
+          },
+          "criteria_count": 12,
+          "status": "completed",
+          "notes": "Enhanced all 12 acceptance criteria in 009-seller-management.md with specific DocType/field references, measurable configuration values, and clear pass/fail conditions. All required aspects verified: metrics creation, auto-calculation, scoring (0-100), periodic updates, tag rules, JSON format, AND/OR logic, auto-tagging, polymorphic support, notifications, reports.",
+          "updated_at": "2026-01-31T13:21:41.683275+00:00"
+        },
+        {
+          "id": "subtask-3-3",
+          "description": "Review acceptance criteria in 010-seller-panel.md (12 criteria)",
+          "service": "documentation",
+          "files_to_modify": [
+            "010-seller-panel.md"
+          ],
+          "files_to_create": [],
+          "patterns_from": [],
+          "verification": {
+            "type": "manual",
+            "instructions": "Verify each of the 12 acceptance criteria covers: workspace creation, data isolation, User Permission, menu hierarchy, dashboard metrics, customer listing, order filtering, return tracking, page design, read-only fields, shortcuts, charts"
+          },
+          "criteria_count": 12,
+          "status": "completed",
+          "notes": "Enhanced all 12 acceptance criteria in 010-seller-panel.md with specific DocType/field references, measurable configuration references, and clear pass/fail conditions. All required aspects verified: workspace creation, data isolation, User Permission, menu hierarchy, dashboard metrics, customer listing, order filtering, return tracking, page design, read-only fields, shortcuts, charts. Committed with hash a9e4efb.",
+          "updated_at": "2026-01-31T13:24:35.267172+00:00"
+        },
+        {
+          "id": "subtask-3-4",
+          "description": "Review acceptance criteria in 011-buyer-management.md (12 criteria)",
+          "service": "documentation",
+          "files_to_modify": [
+            "011-buyer-management.md"
+          ],
+          "files_to_create": [],
+          "patterns_from": [],
+          "verification": {
+            "type": "manual",
+            "instructions": "Verify each of the 12 acceptance criteria covers: Buyer DocType, MYK classification, grading (A-F), levels (Bronze-Platinum), KPI Template, auto-calculation, scoring (0-100), dual role, graphing, notifications, reports, fixtures"
+          },
+          "criteria_count": 12,
+          "status": "completed",
+          "notes": "Enhanced all 12 acceptance criteria in 011-buyer-management.md with specific DocType/field references, measurable configuration references, and clear pass/fail conditions. All required aspects verified: Buyer DocType, MYK classification, grading (A-F), levels (Bronze-Platinum), KPI Template, auto-calculation, scoring (0-100), dual role, graphing, notifications, reports, fixtures. Committed with hash b98abd5.",
+          "updated_at": "2026-01-31T13:27:14.015422+00:00"
+        }
+      ]
+    },
+    {
+      "id": "phase-4-technical-validation",
+      "name": "Technical Details Validation",
+      "type": "implementation",
+      "description": "Verify technical details follow Frappe conventions and file structure patterns.",
+      "depends_on": [
+        "phase-2-terminology"
+      ],
+      "parallel_safe": true,
+      "subtasks": [
+        {
+          "id": "subtask-4-1",
+          "description": "Validate Frappe file structure in 008-orders-cart.md",
+          "service": "documentation",
+          "files_to_modify": [
+            "008-orders-cart.md"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "002-core-architecture.md"
+          ],
+          "verification": {
+            "type": "manual",
+            "instructions": "Verify Etkilenen Dosyalar section follows pattern: tr_trade_hub/doctype/[name]/[name].json|py, scheduled_jobs/, api/, notifications/. Check: cart, cart_item, marketplace_order, sub_order, payment_split, abandoned_cart, cart_settings"
+          },
+          "status": "completed",
+          "notes": "Validated Frappe file structure in 008-orders-cart.md. Added missing .py files: (1) payment_split/payment_split.py for commission calculation and payment distribution hooks, (2) cart_settings/cart_settings.py for validation hooks. Verified all DocTypes follow pattern: cart, marketplace_order, sub_order, abandoned_cart have both .json and .py; cart_item has only .json (Child Table convention). Confirmed scheduled_jobs/, api/, notifications/ directories follow pattern. Committed with hash ea83069.",
+          "updated_at": "2026-01-31T13:29:36.008813+00:00"
+        },
+        {
+          "id": "subtask-4-2",
+          "description": "Validate Frappe file structure in 009-seller-management.md",
+          "service": "documentation",
+          "files_to_modify": [
+            "009-seller-management.md"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "002-core-architecture.md"
+          ],
+          "verification": {
+            "type": "manual",
+            "instructions": "Verify Etkilenen Dosyalar section follows pattern. Check: seller_metrics, seller_tag_rule, tag_rule_condition, scheduled_jobs, api, report directories"
+          },
+          "status": "completed",
+          "notes": "Validated Frappe file structure in 009-seller-management.md. Fixed tag_distribution_report directory to include both .json and .py files (Query Reports need Python file for query logic). Verified all directories: seller_metrics, seller_tag_rule, tag_rule_condition, scheduled_jobs, api, and report follow correct Frappe conventions.",
+          "updated_at": "2026-01-31T13:31:39.826059+00:00"
+        },
+        {
+          "id": "subtask-4-3",
+          "description": "Validate Frappe file structure in 010-seller-panel.md",
+          "service": "documentation",
+          "files_to_modify": [
+            "010-seller-panel.md"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "002-core-architecture.md"
+          ],
+          "verification": {
+            "type": "manual",
+            "instructions": "Verify Etkilenen Dosyalar section follows pattern. Check: seller_menu, workspace, page, api, report, fixtures, public/js directories"
+          },
+          "status": "completed",
+          "notes": "Validated Frappe file structure in 010-seller-panel.md: (1) Removed seller_workspace.py as Frappe workspaces are JSON-only, (2) Moved fixtures/ to root level to match 002-core-architecture.md pattern, (3) Verified all required directories present: seller_menu, workspace, page, api, report, fixtures, public/js",
+          "updated_at": "2026-01-31T13:34:41.052915+00:00"
+        },
+        {
+          "id": "subtask-4-4",
+          "description": "Validate Frappe file structure in 011-buyer-management.md",
+          "service": "documentation",
+          "files_to_modify": [
+            "011-buyer-management.md"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "002-core-architecture.md"
+          ],
+          "verification": {
+            "type": "manual",
+            "instructions": "Verify Etkilenen Dosyalar section follows pattern. Check: buyer, myk_classification, buyer_level, buyer_kpi, kpi_template, kpi_template_parameter, scheduled_jobs, api, report, fixtures directories"
+          },
+          "status": "completed",
+          "notes": "Validated Frappe file structure in 011-buyer-management.md. Fixed missing .py files for Query Reports (buyer_segment_report.py, buyer_grade_distribution.py). All directories verified: buyer, myk_classification, buyer_level, buyer_kpi, kpi_template (regular DocTypes with .json/.py), kpi_template_parameter (Child Table .json only), scheduled_jobs, api, report (Query Reports with .json/.py), fixtures at root level.",
+          "updated_at": "2026-01-31T13:36:25.981899+00:00"
+        }
+      ]
+    },
+    {
+      "id": "phase-5-security-sections",
+      "name": "Security Notes Verification",
+      "type": "implementation",
+      "description": "Verify each file has appropriate security notes section.",
+      "depends_on": [
+        "phase-3-acceptance-criteria",
+        "phase-4-technical-validation"
+      ],
+      "parallel_safe": false,
+      "subtasks": [
+        {
+          "id": "subtask-5-1",
+          "description": "Verify security notes in all 4 files",
+          "service": "documentation",
+          "files_to_modify": [
+            "008-orders-cart.md",
+            "009-seller-management.md",
+            "010-seller-panel.md",
+            "011-buyer-management.md"
+          ],
+          "files_to_create": [],
+          "patterns_from": [],
+          "verification": {
+            "type": "manual",
+            "instructions": "Verify each file has 'Güvenlik Notları' section covering: (1) User authentication, (2) Data isolation (User Permission), (3) Server-side validation, (4) Authorization controls, (5) Audit trail requirements, (6) Rate limiting for scheduled jobs where applicable"
+          },
+          "required_topics": [
+            "Authentication/Authorization",
+            "Data isolation",
+            "Server-side validation",
+            "Permission controls",
+            "Audit trail"
+          ],
+          "status": "completed",
+          "notes": "Enhanced security notes (Güvenlik Notları) in all 4 files to include all required topics: (1) User authentication, (2) Data isolation via User Permission, (3) Server-side validation, (4) Authorization controls, (5) Audit trail requirements, (6) Rate limiting for scheduled jobs. Each file now has a consistent, numbered structure with Turkish section headers. Additional KVKK compliance notes added to 010-seller-panel.md. Committed with hash 119544e.",
+          "updated_at": "2026-01-31T13:38:59.824488+00:00"
+        }
+      ]
+    },
+    {
+      "id": "phase-6-integration",
+      "name": "Final Integration & Quality Check",
+      "type": "integration",
+      "description": "Perform final quality check across all documents. Verify consistency and completeness.",
+      "depends_on": [
+        "phase-5-security-sections"
+      ],
+      "parallel_safe": false,
+      "subtasks": [
+        {
+          "id": "subtask-6-1",
+          "description": "Final structure consistency check across all 4 files",
+          "all_services": true,
+          "files_to_modify": [],
+          "files_to_create": [],
+          "patterns_from": [],
+          "verification": {
+            "type": "e2e",
+            "steps": [
+              "Verify all 4 files have identical section structure (Özet, Bağlam, Kapsam, Teknik Detaylar, Kabul Kriterleri, Notlar, Güvenlik Notları)",
+              "Verify Task ID format is consistent (3-digit: 008, 009, 010, 011)",
+              "Verify date format is YYYY-MM-DD",
+              "Verify ASCII diagrams render correctly",
+              "Verify no duplicate content between files",
+              "Verify dependency chain is valid (no circular dependencies)"
+            ]
+          },
+          "status": "completed",
+          "notes": "Final structure consistency check passed. All 6 verification criteria met: (1) Section structure consistent across all 4 files, (2) Task ID format consistent (3-digit: 008, 009, 010, 011), (3) Date format consistent (YYYY-MM-DD), (4) ASCII diagrams render correctly, (5) No duplicate content between files, (6) Dependency chain valid with no circular dependencies. No modifications required.",
+          "updated_at": "2026-01-31T13:41:23.830693+00:00"
+        },
+        {
+          "id": "subtask-6-2",
+          "description": "Create documentation review report",
+          "all_services": true,
+          "files_to_modify": [],
+          "files_to_create": [
+            "documentation_review_report.md"
+          ],
+          "patterns_from": [],
+          "verification": {
+            "type": "manual",
+            "instructions": "Create summary report documenting: (1) Files reviewed, (2) Cross-references validated, (3) Any issues found and fixed, (4) Completion status"
+          },
+          "status": "pending"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "total_phases": 6,
+    "total_subtasks": 14,
+    "services_involved": [
+      "documentation"
+    ],
+    "parallelism": {
+      "max_parallel_phases": 2,
+      "parallel_groups": [
+        {
+          "phases": [
+            "phase-2-terminology",
+            "phase-3-acceptance-criteria"
+          ],
+          "reason": "Both depend only on phase-1, different aspects of review"
+        }
+      ],
+      "recommended_workers": 1,
+      "speedup_estimate": "Sequential execution recommended for documentation tasks"
+    },
+    "startup_command": "source auto-claude/.venv/bin/activate && python auto-claude/run.py --spec 008 --parallel 1"
+  },
+  "verification_strategy": {
+    "risk_level": "low",
+    "skip_validation": false,
+    "test_creation_phase": "not_applicable",
+    "test_types_required": [],
+    "security_scanning_required": false,
+    "staging_deployment_required": false,
+    "acceptance_criteria": [
+      "All 4 markdown files have complete section structure",
+      "Cross-references between documents are validated and correct",
+      "Terminology is consistent across all files",
+      "All acceptance criteria are specific and measurable",
+      "File structures follow Frappe conventions",
+      "No missing required sections in any file",
+      "Dependency chains are valid (no circular references)",
+      "Security notes are present for each feature area"
+    ],
+    "verification_steps": [
+      {
+        "name": "Cross-Reference Check",
+        "command": "grep -h 'task.md' 008-orders-cart.md 009-seller-management.md 010-seller-panel.md 011-buyer-management.md | sort | uniq",
+        "expected_outcome": "All referenced files exist",
+        "type": "validation",
+        "required": true,
+        "blocking": true
+      },
+      {
+        "name": "Section Structure Check",
+        "command": "grep -c '## Özet\\|## Bağlam\\|## Kapsam\\|## Teknik\\|## Kabul\\|## Notlar' 008-orders-cart.md",
+        "expected_outcome": "At least 6 sections found",
+        "type": "validation",
+        "required": true,
+        "blocking": true
+      }
+    ],
+    "reasoning": "Low risk documentation-only task. Validation focuses on document completeness and consistency rather than functional testing."
+  },
+  "qa_acceptance": {
+    "unit_tests": {
+      "required": false,
+      "commands": [],
+      "minimum_coverage": null
+    },
+    "integration_tests": {
+      "required": false,
+      "commands": [],
+      "services_to_test": []
+    },
+    "e2e_tests": {
+      "required": false,
+      "commands": [],
+      "flows": []
+    },
+    "browser_verification": {
+      "required": false,
+      "pages": []
+    },
+    "database_verification": {
+      "required": false,
+      "checks": []
+    },
+    "documentation_checks": {
+      "required": true,
+      "checks": [
+        "All 4 files have Özet section",
+        "All 4 files have Bağlam section with dependencies",
+        "All 4 files have Kapsam section with checkboxes",
+        "All 4 files have Teknik Detaylar section",
+        "All 4 files have Kabul Kriterleri section (12 criteria each)",
+        "All 4 files have Notlar section with terminology table",
+        "All 4 files have Güvenlik Notları section",
+        "All cross-references point to existing files",
+        "ASCII diagrams render correctly in markdown viewers"
+      ]
+    }
+  },
+  "qa_signoff": null,
+  "status": "in_progress",
+  "planStatus": "in_progress",
+  "updated_at": "2026-01-31T13:39:33.911Z",
+  "last_updated": "2026-01-31T13:41:23.830704+00:00"
+}

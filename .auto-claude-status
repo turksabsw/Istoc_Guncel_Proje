@@ -3,23 +3,23 @@
   "spec": "008-008-orders-cart-md",
   "state": "building",
   "subtasks": {
-    "completed": 13,
+    "completed": 15,
     "total": 17,
     "in_progress": 1,
     "failed": 0
   },
   "phase": {
-    "current": "Technical Details Validation",
+    "current": "Final Integration & Quality Check",
     "id": null,
-    "total": 4
+    "total": 2
   },
   "workers": {
     "active": 0,
     "max": 1
   },
   "session": {
-    "number": 14,
+    "number": 16,
     "started_at": "2026-01-31T15:59:04.167389"
   },
-  "last_update": "2026-01-31T16:35:08.195002"
+  "last_update": "2026-01-31T16:39:33.960180"
 }
