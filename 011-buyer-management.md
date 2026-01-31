@@ -204,18 +204,18 @@ tr_trade_hub/
 
 ### Kabul Kriterleri
 
-1. Buyer DocType oluşturulabilmeli ve kullanıcıya bağlanabilmeli
-2. Alıcıya kategori ve MYK sınıflandırması atanabilmeli
-3. Alıcı derecesi (A-F) otomatik hesaplanabilmeli
-4. Alıcı seviyesi (Bronze, Silver, Gold, Platinum) otomatik güncellenebilmeli
-5. KPI Template oluşturulabilmeli ve alıcıya atanabilmeli
-6. Buyer KPI metrikleri otomatik hesaplanabilmeli (scheduled job)
-7. KPI skoru 0-100 arasında doğru hesaplanmalı
-8. Bir kullanıcı hem alıcı hem satıcı olabilmeli (dual role)
-9. KPI verileri grafik olarak görüntülenebilmeli
-10. Seviye ve derece değişikliklerinde bildirim gönderilmeli
-11. Buyer performance raporu oluşturulabilmeli
-12. MYK sınıflandırmaları fixture olarak yüklenebilmeli
+1. `Buyer` DocType oluşturulabilmeli ve `user` Link Field ile `User` DocType'a bağlanabilmeli (alıcı profili yönetimi için temel yapı)
+2. Alıcıya `buyer_category` Select Field ile kategori (bireysel, kurumsal, toptancı, perakende) ve `myk_classification` Link Field ile `MYK Classification` DocType'a atama yapılabilmeli
+3. Alıcı derecesi (A-F) `grade` Select Field'da tutulmalı ve `update_buyer_grades.py` scheduled job ile ağırlıklı formül (ödeme %35, hacim %25, iade %20, yaş %10, iletişim %10) kullanılarak otomatik hesaplanabilmeli
+4. Alıcı seviyesi (Bronze, Silver, Gold, Platinum) `level` Select Field'da tutulmalı ve `Buyer Level` DocType'taki minimum kriterlere (`minimum_months`, `minimum_orders`, `minimum_grade`) göre `update_buyer_levels.py` job ile otomatik güncellenebilmeli
+5. `KPI Template` DocType ve `KPI Template Parameter` Child Table ile şablon oluşturulabilmeli (`template_type` Select Field: buyer/seller/both değerleri, `weight` Percent Field parametreler için)
+6. `Buyer KPI` metrikleri (`total_purchases`, `order_count`, `average_order_value`, `return_rate`, `payment_timeliness`, `days_as_customer`) `update_buyer_kpi.py` scheduled job ile `calculation_period` (monthly, quarterly, yearly) bazında otomatik hesaplanabilmeli
+7. `kpi_score` Computed Field 0-100 arasında doğru hesaplanmalı ve `last_calculated` Datetime Field ile son hesaplama zamanı takip edilmeli
+8. Dual role için `Buyer` DocType'ta `is_also_seller` Checkbox ve `linked_seller` Link Field, `Seller` DocType'ta karşılıklı `linked_buyer` Link Field bulunmalı ve User Permission ile rol bazlı veri erişimi sağlanmalı
+9. Buyer KPI Dashboard'da radar chart, bar chart ve son 12 ay trend grafiği ile KPI verileri görselleştirilebilmeli (segment dağılımı, derece dağılımı widget'ları)
+10. Notification DocType ile seviye yükselme (tebrik bildirimi), derece değişikliği ve KPI eşik aşımı (platform admin'e) bildirimleri gönderilmeli
+11. `buyer_performance_report`, `buyer_segment_report` ve `buyer_grade_distribution` raporları Report Builder ile oluşturulabilmeli (filtreleme: tarih aralığı, kategori, seviye, derece)
+12. `myk_classification.json`, `buyer_level.json` ve `kpi_template.json` fixture dosyaları ile varsayılan MYK sınıflandırmaları, seviye tanımları ve KPI şablonları yüklenebilmeli
 
 ## Notlar
 
