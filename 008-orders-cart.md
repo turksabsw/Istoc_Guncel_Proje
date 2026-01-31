@@ -315,11 +315,33 @@ Bu task aşağıdaki BIG TRADE HUB.md maddelerini kapsar:
 
 ### Güvenlik Notları
 
-- Sepet işlemlerinde kullanıcı authentication kontrolü
-- Başka kullanıcının sepetine erişim engeli
-- Payment split manipülasyonuna karşı sunucu tarafı validasyon
-- Fatura oluşturma yetki kontrolü
-- Sipariş durumu değişikliği yetkilendirme
+1. **Kullanıcı Doğrulama (Authentication)**
+   - Sepet işlemlerinde kullanıcı authentication kontrolü zorunlu
+   - Session tabanlı kullanıcı doğrulama tüm sepet API'lerinde yapılmalı
+
+2. **Veri İzolasyonu (User Permission)**
+   - Başka kullanıcının sepetine erişim engeli (`User Permission` ile filtreleme)
+   - `Cart`, `Marketplace Order`, `Sub Order` DocType'larında kullanıcı bazlı veri izolasyonu
+
+3. **Sunucu Tarafı Validasyon (Server-side Validation)**
+   - Payment split manipülasyonuna karşı sunucu tarafı validasyon
+   - Sepet tutarı ve ürün fiyatı değişikliklerine karşı backend kontrolü
+   - Stok miktarı ve ürün durumu validasyonu sipariş öncesinde
+
+4. **Yetkilendirme Kontrolleri (Authorization)**
+   - Fatura oluşturma yetki kontrolü (satıcı veya admin rolü)
+   - Sipariş durumu değişikliği yetkilendirme (state machine kuralları)
+   - Sipariş iptal işlemi için uygun rol kontrolü
+
+5. **Denetim İzi (Audit Trail)**
+   - Sipariş durumu değişikliklerinde audit log kaydı
+   - Payment split işlemlerinde değişiklik takibi
+   - Fatura oluşturma ve iptal işlemlerinde kayıt tutma
+
+6. **Rate Limiting (Scheduled Jobs)**
+   - `cart_expiry_job.py` için günlük çalışma limiti
+   - `abandoned_cart_reminder.py` için kullanıcı başına maksimum bildirim sayısı (`max_reminder_count`)
+   - Toplu işlemlerde batch size kontrolü
 
 ---
 

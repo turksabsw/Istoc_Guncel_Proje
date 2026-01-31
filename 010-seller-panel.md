@@ -415,12 +415,39 @@ Bu task aşağıdaki BIG TRADE HUB.md maddelerini kapsar:
 
 ### Güvenlik Notları
 
-- User Permission ile satıcı bazlı veri izolasyonu zorunlu
-- Satıcı başka satıcının verilerine erişememeli
-- API endpoint'lerinde seller kontrolü yapılmalı
-- Müşteri kişisel bilgileri KVKK uyumlu gösterilmeli
-- Session bazlı satıcı belirleme güvenli olmalı
-- Admin override yetkisi audit trail ile izlenmeli
+1. **Kullanıcı Doğrulama (Authentication)**
+   - Session bazlı satıcı belirleme güvenli olmalı
+   - Tüm panel API'lerinde kullanıcı authentication kontrolü zorunlu
+   - Token/session expiry mekanizması aktif olmalı
+
+2. **Veri İzolasyonu (User Permission)**
+   - `User Permission` ile satıcı bazlı veri izolasyonu zorunlu
+   - Satıcı başka satıcının verilerine erişememeli
+   - `Listing`, `SKU`, `Sub Order`, `Review`, `Media Asset` DocType'larında filtreleme
+
+3. **Sunucu Tarafı Validasyon (Server-side Validation)**
+   - API endpoint'lerinde seller ID sunucu tarafında doğrulanmalı
+   - Sipariş durumu değişikliklerinde geçerli state transition kontrolü
+   - Müşteri verileri sorgularında satıcı filtresi backend'de uygulanmalı
+
+4. **Yetkilendirme Kontrolleri (Authorization)**
+   - Read-only field'lar için admin/satıcı ayrımı zorunlu
+   - Admin override yetkisi Role Permission ile kısıtlanmalı
+   - Menü erişim yetkileri Workspace seviyesinde tanımlanmalı
+
+5. **Denetim İzi (Audit Trail)**
+   - Admin override işlemleri audit trail ile izlenmeli
+   - Sipariş durumu değişikliklerinde log kaydı
+   - Müşteri verisi erişimlerinde KVKK uyumlu kayıt tutma
+
+6. **Rate Limiting (Scheduled Jobs)**
+   - Dashboard widget refresh için interval limiti
+   - Müşteri listesi API'sinde sayfalama zorunlu
+   - Toplu sipariş güncelleme işlemlerinde batch size kontrolü
+
+**Ek: KVKK Uyumu**
+- Müşteri kişisel bilgileri maskelenmiş gösterilmeli
+- Müşteri iletişim bilgileri sadece sipariş bağlamında erişilebilir olmalı
 
 ---
 

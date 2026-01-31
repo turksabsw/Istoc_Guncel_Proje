@@ -370,11 +370,33 @@ Bu task aşağıdaki BIG TRADE HUB.md maddelerini kapsar:
 
 ### Güvenlik Notları
 
-- Metrik hesaplama sadece authorized kullanıcılar tarafından tetiklenebilmeli
-- Tag kuralları sadece admin tarafından oluşturulabilmeli
-- Satıcı sadece kendi metriklerini görebilmeli (User Permission)
-- Metrik manipülasyonuna karşı audit trail
-- Scheduled job'lar için rate limiting
+1. **Kullanıcı Doğrulama (Authentication)**
+   - API endpoint'lerinde kullanıcı authentication zorunlu
+   - Metrik hesaplama sadece authenticated kullanıcılar tarafından tetiklenebilmeli
+
+2. **Veri İzolasyonu (User Permission)**
+   - Satıcı sadece kendi metriklerini görebilmeli (`User Permission` ile filtreleme)
+   - `Seller Metrics` DocType'ında satıcı bazlı veri izolasyonu
+
+3. **Sunucu Tarafı Validasyon (Server-side Validation)**
+   - Tag kuralı koşullarının geçerliliği sunucu tarafında kontrol edilmeli
+   - Metrik değerleri için min-max aralık validasyonu
+   - `conditions_json` alanında JSON schema validasyonu
+
+4. **Yetkilendirme Kontrolleri (Authorization)**
+   - Tag kuralları sadece admin tarafından oluşturulabilmeli
+   - Metrik manuel düzeltme yetkisi sadece sistem yöneticisinde
+   - Scheduled job tetikleme yetkisi kısıtlanmalı
+
+5. **Denetim İzi (Audit Trail)**
+   - Metrik değeri değişikliklerinde audit log kaydı
+   - Tag atama/kaldırma işlemlerinde kayıt tutma
+   - Manuel metrik düzeltmelerinde gerekçe zorunluluğu
+
+6. **Rate Limiting (Scheduled Jobs)**
+   - `update_seller_metrics.py` için günlük/haftalık çalışma limiti
+   - `evaluate_tag_rules.py` için saatlik batch işlem limiti
+   - Toplu değerlendirmelerde performans için chunk size kontrolü
 
 ---
 

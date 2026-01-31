@@ -454,12 +454,36 @@ Bu task aşağıdaki BIG TRADE HUB.md maddelerini kapsar:
 
 ### Güvenlik Notları
 
-- KPI hesaplama sadece sistem tarafından tetiklenebilmeli
-- Alıcı sadece kendi KPI'larını görebilmeli (User Permission)
-- Seviye/derece manipülasyonuna karşı audit trail
-- Dual role geçişinde veri izolasyonu
-- Admin dışında seviye manuel değiştirilemez
-- Scheduled job'lar için rate limiting
+1. **Kullanıcı Doğrulama (Authentication)**
+   - Alıcı profili işlemlerinde kullanıcı authentication zorunlu
+   - Dual role geçişinde re-authentication gerekebilir
+   - KPI dashboard erişiminde oturum kontrolü
+
+2. **Veri İzolasyonu (User Permission)**
+   - Alıcı sadece kendi KPI'larını görebilmeli (`User Permission` ile filtreleme)
+   - Dual role geçişinde veri izolasyonu (alıcı/satıcı verileri ayrı)
+   - `Buyer`, `Buyer KPI` DocType'larında kullanıcı bazlı filtreleme
+
+3. **Sunucu Tarafı Validasyon (Server-side Validation)**
+   - KPI değerleri için min-max aralık kontrolü sunucu tarafında
+   - Seviye kriterleri değişikliklerinde tutarlılık validasyonu
+   - Derece hesaplama formülü bypass edilemez olmalı
+
+4. **Yetkilendirme Kontrolleri (Authorization)**
+   - KPI hesaplama sadece sistem tarafından tetiklenebilmeli
+   - Admin dışında seviye/derece manuel değiştirilemez
+   - `Buyer Level` DocType düzenleme yetkisi sadece admin'de
+
+5. **Denetim İzi (Audit Trail)**
+   - Seviye/derece değişikliklerinde audit log kaydı
+   - KPI değeri manipülasyonuna karşı değişiklik takibi
+   - Dual role aktivasyonu/deaktivasyonunda kayıt tutma
+
+6. **Rate Limiting (Scheduled Jobs)**
+   - `update_buyer_kpi.py` için günlük çalışma limiti
+   - `update_buyer_grades.py` için batch işlem kontrolü
+   - `update_buyer_levels.py` için haftalık değerlendirme limiti
+   - Toplu KPI hesaplamalarında chunk size kontrolü
 
 ---
 
