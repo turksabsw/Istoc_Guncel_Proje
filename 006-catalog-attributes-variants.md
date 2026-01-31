@@ -239,15 +239,19 @@ Bu task tamamlandıktan sonra aşağıdaki task'lar kolaylaşır:
 
 Bu task aşağıdaki BIG TRADE HUB.md maddelerini kapsar:
 
-- Section #37 Attribute Set (satır 533-540):
-  - Attribute grup olmalı
-  - Miras alma mekanizması nasıl çalışıyor
-  - Bir ürün birden fazla sete sahip olabilir
+- **Section #37 Attribute Set** (satır 533-540):
+  - Attribute grup olmalı → Kapsam B
+  - Miras alma mekanizması nasıl çalışıyor → Kapsam A.3, A.4
+  - Bir ürün birden fazla sete sahip olabilir → Kapsam D
 
-- Ek notlar:
-  - Satır 940: Attribute set kısmında miras alma kısmı ne işe yarıyor, miras edildiğinde neye yarıyor, işlevi ne?
-  - Satır 942: Bir ürüne birden fazla attribute set eklenebilmeli
-  - Satır 996: Satıcı marka sahibine eksik varyant var ise talep göndersin, marka sahibi kabul ederse varyantı eklesin
+- **Ek notlar:**
+  - Satır 940: Attribute set kısmında miras alma kısmı ne işe yarıyor, miras edildiğinde neye yarıyor, işlevi ne? → Kapsam A.3, A.4, A.5
+  - Satır 942: Bir ürüne birden fazla attribute set eklenebilmeli → Kapsam D.1, D.2
+  - Satır 996: Satıcı marka sahibine eksik varyant var ise talep göndersin, marka sahibi kabul ederse varyantı eklesin → Kapsam E
+
+> **Doğrulama Notu:** Bu referanslar BIG TRADE HUB.md ana backlog dosyasına işaret etmektedir.
+> Satır numaraları backlog'un 2026-01-30 tarihli versiyonuna göredir. Backlog güncellenirse
+> satır numaralarının yeniden kontrol edilmesi önerilir.
 
 ---
 
