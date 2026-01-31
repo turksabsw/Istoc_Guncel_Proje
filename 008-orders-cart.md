@@ -109,12 +109,14 @@ tr_trade_hub/
 │   │   │   ├── sub_order.json               # partial delivery fields
 │   │   │   └── sub_order.py                 # delivery calculation
 │   │   ├── payment_split/
-│   │   │   └── payment_split.json           # ödeme dağıtım DocType
+│   │   │   ├── payment_split.json           # ödeme dağıtım DocType
+│   │   │   └── payment_split.py             # komisyon hesaplama, ödeme dağıtım hooks
 │   │   ├── abandoned_cart/
 │   │   │   ├── abandoned_cart.json          # abandoned cart tracking
 │   │   │   └── abandoned_cart.py            # notification logic
 │   │   └── cart_settings/
-│   │       └── cart_settings.json           # TTL, notification settings
+│   │       ├── cart_settings.json           # TTL, notification settings
+│   │       └── cart_settings.py             # validation hooks
 │   ├── scheduled_jobs/
 │   │   ├── cart_expiry_job.py               # sepet temizleme
 │   │   └── abandoned_cart_reminder.py       # hatırlatma gönderimi
