@@ -172,18 +172,18 @@ tr_trade_hub/
 
 ### Kabul Kriterleri
 
-1. Satıcı workspace oluşturulabilmeli ve satıcı rolüne atanabilmeli
-2. Satıcı sadece kendi verilerini (ürün, sipariş, müşteri) görebilmeli
-3. User Permission ile veri izolasyonu sağlanmış olmalı
-4. Menü yapısı hiyerarşik ve dropdown destekli olmalı
-5. Dashboard kartları güncel metrikleri göstermeli
-6. Satıcı kendi müşterilerini listeleyebilmeli
-7. Sipariş listesi satıcı filtrelemesiyle çalışmalı
-8. İade talepleri satıcı perspektifinden görüntülenebilmeli
-9. Sayfa tasarlama için banner ve tab menüleri çalışmalı
-10. Read-only field'lar admin/satıcı ayrımına göre çalışmalı
-11. Workspace shortcuts doğru sayfalara yönlendirmeli
-12. Dashboard grafikleri Seller Metrics verilerini kullanmalı
+1. `Seller Workspace` Frappe Workspace oluşturulabilmeli (JSON konfigürasyonunda shortcuts, cards, charts tanımları) ve satıcı rolüne `Role Permission` ile atanabilmeli
+2. Satıcı sadece kendi verilerini görebilmeli (`Listing`, `SKU`, `Sub Order`, `Review`, `Media Asset` DocType'larında satıcı bazlı filtreleme)
+3. `User Permission` kuralları ile veri izolasyonu sağlanmalı (`allow: Seller`, `applicable_for` listesinde ilgili DocType'lar tanımlı olmalı)
+4. `Seller Menu` DocType menü hiyerarşisi desteklemeli (`parent_menu` self-reference Link Field, `label`, `icon`, `order`, `is_active` field'ları ile dropdown menü yapısı)
+5. Dashboard Number Card'ları güncel metrikleri göstermeli (Toplam Satış, Sipariş Sayısı, Ortalama Puan, Bekleyen Sipariş, İade Oranı - `Sub Order` ve `Seller Metrics` verilerinden)
+6. Satıcı kendi müşterilerini listeleyebilmeli (`Seller Customer` Virtual DocType veya Report ile `Sub Order` üzerinden sipariş veren alıcılar görüntülenebilmeli)
+7. `Sub Order` sipariş listesi satıcı filtrelemesiyle çalışmalı (satıcı-specific `list_view` ayarları ile durum filtreleri: Bekliyor, İşleniyor, Kargoda, Teslim)
+8. `Return Request` iade talepleri satıcı perspektifinden görüntülenebilmeli (satıcı-specific list view ve workflow durumları: Bekliyor, İnceleniyor, Onaylandı, Reddedildi)
+9. Sayfa tasarlama için banner ve tab menüleri çalışmalı (banner alanı, içerik sekmeleri: Anasayfa/Ürünler/Hakkımızda, tema seçimi: renk/logo)
+10. Read-only field'lar admin/satıcı ayrımına göre çalışmalı (`order_id`, `seller`, `commission_rate` gibi alanlar satıcı için read-only, admin için editable)
+11. Workspace shortcuts doğru sayfalara yönlendirmeli (Siparişler→`Sub Order` list, Ürünler→`Listing` list, İadeler→`Return Request` list, Müşteriler→Seller Customer raporu)
+12. Dashboard Chart widget'ları `Seller Metrics` DocType verilerini kullanmalı (aylık satış trend grafiği, performans göstergeleri `Seller Metrics.performance_score` alanından)
 
 ## Notlar
 
