@@ -147,8 +147,7 @@ tr_trade_hub/
 │   │       └── return_request_list.js     # satıcı list view override
 │   ├── workspace/
 │   │   └── seller_workspace/
-│   │       ├── seller_workspace.json      # Workspace tanımı
-│   │       └── seller_workspace.py        # Workspace logic
+│   │       └── seller_workspace.json      # Workspace tanımı (JSON-only)
 │   ├── page/
 │   │   └── seller_dashboard/
 │   │       ├── seller_dashboard.json      # Dashboard page
@@ -157,12 +156,12 @@ tr_trade_hub/
 │   ├── api/
 │   │   ├── seller_panel_api.py            # Panel API'leri
 │   │   └── seller_customer_api.py         # Müşteri listesi API
-│   ├── report/
-│   │   └── seller_customers/
-│   │       ├── seller_customers.json      # Rapor tanımı
-│   │       └── seller_customers.py        # Müşteri raporu logic
-│   └── fixtures/
-│       └── seller_menu.json               # Varsayılan menü öğeleri
+│   └── report/
+│       └── seller_customers/
+│           ├── seller_customers.json      # Rapor tanımı
+│           └── seller_customers.py        # Müşteri raporu logic
+├── fixtures/
+│   └── seller_menu.json                   # Varsayılan menü öğeleri
 └── public/
     └── js/
         └── seller_panel/
