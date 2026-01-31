@@ -135,7 +135,8 @@ tr_trade_hub/
 │   │   │   ├── seller_performance_report.json # rapor tanımı
 │   │   │   └── seller_performance_report.py   # rapor logic
 │   │   └── tag_distribution_report/
-│   │       └── tag_distribution_report.json   # tag dağılımı raporu
+│   │       ├── tag_distribution_report.json   # rapor tanımı
+│   │       └── tag_distribution_report.py     # tag dağılımı hesaplama logic
 │   └── hooks.py                               # scheduler entries
 └── fixtures/
     └── seller_tag_rule.json                   # varsayılan tag kuralları
