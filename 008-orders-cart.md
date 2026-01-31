@@ -130,18 +130,18 @@ tr_trade_hub/
 
 ### Kabul Kriterleri
 
-1. Sepetteki ürünler satıcı bazlı gruplandırılmalı ve ayrı gösterilmeli
-2. Her satıcı grubu için ayrı subtotal hesaplanmalı
-3. Sepet belirli süre sonra otomatik olarak temizlenmeli (configurable TTL)
-4. Sepet expiry öncesinde kullanıcıya uyarı bildirimi gönderilmeli
-5. Abandoned cart tespit edilmeli ve e-posta hatırlatması gönderilmeli
-6. Satıcı bazlı ödeme bölme mantığı çalışmalı
-7. Platform komisyonu otomatik hesaplanmalı
-8. Siparişten tek tıkla fatura oluşturulabilmeli (create butonu)
-9. Kısmi teslimat yapılabilmeli ve kalan miktar takip edilebilmeli
-10. Yarım sevkiyat irsaliyesi oluşturulabilmeli
-11. Sipariş durumu değişikliklerinde bildirim gönderilmeli
-12. Bakiye sipariş durumu doğru hesaplanmalı
+1. Sepetteki ürünler satıcı bazlı gruplandırılmalı (aynı satıcıya ait ürünler `Cart Item` child table'da `seller` Link Field ile işaretlenmeli ve API yanıtında satıcıya göre gruplandırılmalı)
+2. Her satıcı grubu için ayrı subtotal hesaplanmalı (satıcının tüm ürün fiyatlarının toplamı ayrı alanda gösterilmeli)
+3. Sepet belirli süre sonra otomatik olarak temizlenmeli (`Cart Settings.cart_expiry_hours` konfigürasyonuna göre - varsayılan 72 saat)
+4. Sepet expiry öncesinde kullanıcıya uyarı bildirimi gönderilmeli (`Cart Settings.expiry_warning_hours` kadar süre önce - varsayılan 24 saat)
+5. Abandoned cart tespit edilmeli (`Cart Settings.abandoned_threshold_hours` süre boyunca işlem yapılmayan sepetler - varsayılan 48 saat) ve e-posta hatırlatması gönderilmeli
+6. Satıcı bazlı ödeme bölme mantığı çalışmalı (her satıcı için ayrı `Payment Split` kaydı oluşturulmalı ve satıcı tutarı ayrı hesaplanmalı)
+7. Platform komisyonu otomatik hesaplanmalı (satıcı bazlı satış tutarı üzerinden komisyon oranı uygulanmalı ve `Payment Split` kaydında gösterilmeli)
+8. Siparişten tek tıkla fatura oluşturulabilmeli (`Marketplace Order` formunda "Create Invoice" butonu ile `Sales Invoice` oluşturulmalı)
+9. Kısmi teslimat yapılabilmeli ve kalan miktar takip edilebilmeli (`Sub Order` satırlarında `ordered_qty`, `delivered_qty` ve `remaining_qty` alanları güncel tutulmalı)
+10. Yarım sevkiyat irsaliyesi oluşturulabilmeli (tam teslimat yapılmadan önce kısmi miktarlar için `Delivery Note` oluşturulabilmeli)
+11. Sipariş durumu değişikliklerinde bildirim gönderilmeli (alıcı ve satıcıya e-posta/sistem bildirimi - Draft→Confirmed, Shipped, Delivered, Cancelled geçişlerinde)
+12. Bakiye sipariş durumu doğru hesaplanmalı (`remaining_qty > 0` olan siparişler "Kısmi" olarak, `remaining_qty = 0` olanlar "Tamamlandı" olarak işaretlenmeli)
 
 ## Notlar
 
