@@ -68,7 +68,7 @@ TR TradeHub pazaryeri platformu için satıcıya özel panel (workspace) altyap�
   - Bekleyen Sipariş
   - İade Oranı
 - [ ] Satıcı performans grafiği (Chart) tanımla (aylık trend)
-- [ ] Seller Metrics DocType'tan veri çekme entegrasyonu
+- [ ] `Seller Metrics` DocType'tan veri çekme entegrasyonu
 - [ ] Dashboard widget refresh interval ayarları
 - [ ] Karşılaştırmalı istatistikler (bu ay vs geçen ay)
 

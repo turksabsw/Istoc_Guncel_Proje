@@ -20,7 +20,7 @@ TR TradeHub pazaryeri platformu için alıcı yönetimi altyapısının oluştur
 - [ ] `Buyer` DocType oluştur (alıcı profili için)
 - [ ] `user` Link Field ekle (User DocType'a referans)
 - [ ] `buyer_category` Select field ekle (bireysel, kurumsal, toptancı, perakende)
-- [ ] `myk_classification` Link field ekle (MYK Meslek DocType'a)
+- [ ] `myk_classification` Link field ekle (`MYK Classification` DocType'a)
 - [ ] `grade` Select field ekle (A, B, C, D, E, F derecelendirme)
 - [ ] `level` Select field ekle (Bronze, Silver, Gold, Platinum)
 - [ ] `is_also_seller` Checkbox field ekle (alıcı-satıcı dual role)
