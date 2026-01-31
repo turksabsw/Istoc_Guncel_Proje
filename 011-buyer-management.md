@@ -192,9 +192,11 @@ tr_trade_hub/
 │   │   │   ├── buyer_performance_report.json  # rapor tanımı
 │   │   │   └── buyer_performance_report.py    # rapor logic
 │   │   ├── buyer_segment_report/
-│   │   │   └── buyer_segment_report.json      # segment raporu
+│   │   │   ├── buyer_segment_report.json      # segment raporu
+│   │   │   └── buyer_segment_report.py        # segment query logic
 │   │   └── buyer_grade_distribution/
-│   │       └── buyer_grade_distribution.json  # derece dağılımı
+│   │       ├── buyer_grade_distribution.json  # derece dağılımı
+│   │       └── buyer_grade_distribution.py    # derece query logic
 │   └── hooks.py                        # scheduler entries
 └── fixtures/
     ├── myk_classification.json         # varsayılan MYK verileri

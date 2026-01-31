@@ -1,0 +1,39 @@
+{
+  "sandbox": {
+    "enabled": true,
+    "autoAllowBashIfSandboxed": true
+  },
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "Read(./**)",
+      "Write(./**)",
+      "Edit(./**)",
+      "Glob(./**)",
+      "Grep(./**)",
+      "Read(/home/ali/Masa\u00fcst\u00fc/\u0130sto\u00e7 G\u00fcncel Proje/Frappe_Mock_Data_Son/Frappe_Mock_Data/.auto-claude/worktrees/tasks/008-008-orders-cart-md/**)",
+      "Write(/home/ali/Masa\u00fcst\u00fc/\u0130sto\u00e7 G\u00fcncel Proje/Frappe_Mock_Data_Son/Frappe_Mock_Data/.auto-claude/worktrees/tasks/008-008-orders-cart-md/**)",
+      "Edit(/home/ali/Masa\u00fcst\u00fc/\u0130sto\u00e7 G\u00fcncel Proje/Frappe_Mock_Data_Son/Frappe_Mock_Data/.auto-claude/worktrees/tasks/008-008-orders-cart-md/**)",
+      "Glob(/home/ali/Masa\u00fcst\u00fc/\u0130sto\u00e7 G\u00fcncel Proje/Frappe_Mock_Data_Son/Frappe_Mock_Data/.auto-claude/worktrees/tasks/008-008-orders-cart-md/**)",
+      "Grep(/home/ali/Masa\u00fcst\u00fc/\u0130sto\u00e7 G\u00fcncel Proje/Frappe_Mock_Data_Son/Frappe_Mock_Data/.auto-claude/worktrees/tasks/008-008-orders-cart-md/**)",
+      "Read(/home/ali/Masa\u00fcst\u00fc/\u0130sto\u00e7 G\u00fcncel Proje/Frappe_Mock_Data_Son/Frappe_Mock_Data/.auto-claude/worktrees/tasks/008-008-orders-cart-md/.auto-claude/specs/008-008-orders-cart-md/**)",
+      "Write(/home/ali/Masa\u00fcst\u00fc/\u0130sto\u00e7 G\u00fcncel Proje/Frappe_Mock_Data_Son/Frappe_Mock_Data/.auto-claude/worktrees/tasks/008-008-orders-cart-md/.auto-claude/specs/008-008-orders-cart-md/**)",
+      "Edit(/home/ali/Masa\u00fcst\u00fc/\u0130sto\u00e7 G\u00fcncel Proje/Frappe_Mock_Data_Son/Frappe_Mock_Data/.auto-claude/worktrees/tasks/008-008-orders-cart-md/.auto-claude/specs/008-008-orders-cart-md/**)",
+      "Read(/home/ali/Masa\u00fcst\u00fc/\u0130sto\u00e7 G\u00fcncel Proje/Frappe_Mock_Data_Son/Frappe_Mock_Data/.auto-claude/**)",
+      "Write(/home/ali/Masa\u00fcst\u00fc/\u0130sto\u00e7 G\u00fcncel Proje/Frappe_Mock_Data_Son/Frappe_Mock_Data/.auto-claude/**)",
+      "Edit(/home/ali/Masa\u00fcst\u00fc/\u0130sto\u00e7 G\u00fcncel Proje/Frappe_Mock_Data_Son/Frappe_Mock_Data/.auto-claude/**)",
+      "Glob(/home/ali/Masa\u00fcst\u00fc/\u0130sto\u00e7 G\u00fcncel Proje/Frappe_Mock_Data_Son/Frappe_Mock_Data/.auto-claude/**)",
+      "Grep(/home/ali/Masa\u00fcst\u00fc/\u0130sto\u00e7 G\u00fcncel Proje/Frappe_Mock_Data_Son/Frappe_Mock_Data/.auto-claude/**)",
+      "Bash(*)",
+      "WebFetch(*)",
+      "WebSearch(*)",
+      "mcp__context7__resolve-library-id(*)",
+      "mcp__context7__get-library-docs(*)",
+      "mcp__graphiti-memory__search_nodes(*)",
+      "mcp__graphiti-memory__search_facts(*)",
+      "mcp__graphiti-memory__add_episode(*)",
+      "mcp__graphiti-memory__get_episodes(*)",
+      "mcp__graphiti-memory__get_entity_edge(*)"
+    ]
+  }
+}
