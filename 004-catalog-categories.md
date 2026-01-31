@@ -173,17 +173,21 @@ Bu task tamamlandıktan sonra aşağıdaki task'lar kolaylaşır:
 
 Bu task aşağıdaki BIG TRADE HUB.md maddelerini kapsar:
 
-- Section #34 Kategoriler (satır 473-498):
-  - Default kategori görünümü (line, grid, şema)
-  - Kategori template engine
-  - İlgili kategoriler seçebilmeli
-  - Kategori ikonu (SVG selector picker)
-  - Kategori ağaç modunda gelmeli
-  - Sanal kategori (koşullu, cs-cart/drupal gibi)
-- Ek notlar:
-  - Satır 820: Kompleks kategori ağacı, satıcı kırılımları
-  - Satır 936: Kategorilere SVG icon koyulabilmeli
-  - Satır 938: Ana yerden açılmamalı, list view'da görünmemeli
+- **Section #34 Kategoriler** (satır 473-498):
+  - Default kategori görünümü (line, grid, şema) → Kapsam B
+  - Kategori template engine → Kapsam B
+  - İlgili kategoriler seçebilmeli → Kapsam E
+  - Kategori ikonu (SVG selector picker) → Kapsam D
+  - Kategori ağaç modunda gelmeli → Kapsam A
+  - Sanal kategori (koşullu, cs-cart/drupal gibi) → Kapsam C
+- **Ek notlar:**
+  - Satır 820: Kompleks kategori ağacı, satıcı kırılımları → Kapsam A.2, A.6
+  - Satır 936: Kategorilere SVG icon koyulabilmeli → Kapsam D.1, D.2
+  - Satır 938: Ana yerden açılmamalı, list view'da görünmemeli → Kapsam A.4, A.5
+
+> **Doğrulama Notu:** Bu referanslar BIG TRADE HUB.md ana backlog dosyasına işaret etmektedir.
+> Satır numaraları backlog'un 2026-01-30 tarihli versiyonuna göredir. Backlog güncellenirse
+> satır numaralarının yeniden kontrol edilmesi önerilir.
 
 ---
 
