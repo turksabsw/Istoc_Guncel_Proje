@@ -154,8 +154,11 @@ tr_trade_hub/
 | `Scheduled Job` | Zamanlanmış arka plan görevi |
 | `Workflow` | Doküman durum geçişleri |
 | `Notification` | Bildirim şablonu |
-| `Settings DocType` | Singleton konfigürasyon DocType'ı |
+| `User Permission` | Kullanıcı bazlı veri filtreleme |
+| `Report Builder` | Frappe rapor oluşturma aracı |
 | `Server Script` | Sunucu tarafı Python hook'ları |
+| `Computed Field` | Hesaplanan alan (delivery_status, total) |
+| `Settings DocType` | Singleton konfigürasyon DocType'ı (Cart Settings) |
 
 ### Sipariş Durumu Akışı
 

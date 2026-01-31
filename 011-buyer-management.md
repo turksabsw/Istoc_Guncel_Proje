@@ -226,10 +226,12 @@ tr_trade_hub/
 | `Link Field` | Başka DocType'a referans (user, seller, myk_classification) |
 | `Child Table` | DocType içinde tablo yapısı (KPI Template Parameter) |
 | `Scheduled Job` | Zamanlanmış arka plan görevi (hooks.py) |
+| `Workflow` | Doküman durum geçişleri (seviye yükselme) |
+| `Notification` | Bildirim şablonu (seviye/derece değişikliği) |
+| `User Permission` | Kullanıcı bazlı veri filtreleme |
+| `Report Builder` | Frappe rapor oluşturma aracı |
 | `Server Script` | Sunucu tarafı Python logic |
 | `Computed Field` | Hesaplanan alan (kpi_score) |
-| `Report Builder` | Frappe rapor oluşturma aracı |
-| `User Permission` | Kullanıcı bazlı veri filtreleme |
 | `Fixture` | Varsayılan veri yükleme (JSON dosyaları) |
 
 ### Alıcı Derecelendirme Hesaplama Formülü

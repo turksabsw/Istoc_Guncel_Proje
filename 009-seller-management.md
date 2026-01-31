@@ -165,10 +165,12 @@ tr_trade_hub/
 | `Link Field` | Başka DocType'a referans (seller, tag) |
 | `Child Table` | DocType içinde tablo yapısı (Tag Rule Condition) |
 | `Scheduled Job` | Zamanlanmış arka plan görevi (hooks.py) |
+| `Workflow` | Doküman durum geçişleri (tag rule evaluation) |
+| `Notification` | Bildirim şablonu (performans değişikliği, tag atama) |
+| `User Permission` | Kullanıcı bazlı veri filtreleme |
+| `Report Builder` | Frappe rapor oluşturma aracı |
 | `Server Script` | Sunucu tarafı Python logic |
 | `Computed Field` | Hesaplanan alan (performance_score) |
-| `Report Builder` | Frappe rapor oluşturma aracı |
-| `User Permission` | Kullanıcı bazlı veri filtreleme |
 
 ### Performans Skoru Hesaplama Formülü
 
