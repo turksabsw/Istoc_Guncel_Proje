@@ -147,7 +147,7 @@ tr_trade_hub/
 | `Child Table` | DocType içinde tablo yapısı (Product Media) |
 | `User Permission` | Kullanıcı bazlı veri filtreleme |
 | `Frappe Page` | Özel sayfa oluşturma (media library) |
-| `Server Script` | Sunucu tarafı Python hook'ları |
+| `Server Script` | Sunucu tarafı Python logic |
 
 ### Medya Tipi Seçenekleri
 
@@ -282,15 +282,13 @@ Bu task tamamlandıktan sonra aşağıdaki task'lar kolaylaşır:
 
 Bu task aşağıdaki BIG TRADE HUB.md maddelerini kapsar:
 
-**Section #38 Media Asset:**
-- Varlık sahipliği belirleme (kiracı mı/satıcı mı?) → Kapsam B.1-B.5
+- Section #38 Media Asset:
+  - Varlık sahipliği belirleme (kiracı mı/satıcı mı?)
 
-**Ek notlar:**
-- Satır 830: Media library: Her kullanıcı sadece kendi medyalarını görmeli → Kapsam B.2, C.1
-- Satır 832: Varlığın sahibi satıcı olmalı → Kapsam A.4, B.5
-- Satır 834: Resimler sol tarafta başlık altında → Kapsam F.1
-
-> **Doğrulama Notu:** Yukarıdaki satır numaraları BIG TRADE HUB.md dosyasının 2026-01-30 tarihli versiyonunu referans almaktadır.
+- Ek notlar:
+  - Satır 830: Media library: Her kullanıcı sadece kendi medyalarını görmeli
+  - Satır 832: Varlığın sahibi satıcı olmalı
+  - Satır 834: Resimler sol tarafta başlık altında
 
 ### Güvenlik Notları
 

@@ -1,15 +1,15 @@
 {
   "active": true,
-  "spec": "002-mock-engine-master-orchestration-prompt",
+  "spec": "008-008-orders-cart-md",
   "state": "building",
   "subtasks": {
-    "completed": 19,
-    "total": 21,
+    "completed": 15,
+    "total": 17,
     "in_progress": 1,
     "failed": 0
   },
   "phase": {
-    "current": "Integration Testing",
+    "current": "Final Integration & Quality Check",
     "id": null,
     "total": 2
   },
@@ -18,8 +18,8 @@
     "max": 1
   },
   "session": {
-    "number": 20,
-    "started_at": "2026-01-22T18:00:26.264705"
+    "number": 16,
+    "started_at": "2026-01-31T15:59:04.167389"
   },
-  "last_update": "2026-01-22T18:48:30.322450"
+  "last_update": "2026-01-31T16:39:33.960180"
 }

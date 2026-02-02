@@ -200,29 +200,25 @@ Bu task tamamlandıktan sonra aşağıdaki task'lar kolaylaşır:
 
 Bu task aşağıdaki BIG TRADE HUB.md maddelerini kapsar:
 
-- **Section #35 Listeleme** (satır 499-510):
-  - İlan türü → Kapsam A.1
-  - Ürün kondisyonu (yeni, demo, sıfırlanmış, ikinci el) → Kapsam A.2
-  - Miktara bağlı JSON → Kapsam A.5, E
-  - İlişkili ürünler → Kapsam A.4
+- Section #35 Listeleme (satır 499-510):
+  - İlan türü
+  - Ürün kondisyonu (yeni, demo, sıfırlanmış, ikinci el)
+  - Miktara bağlı JSON
+  - İlişkili ürünler
 
-- **Section #36 SKU** (satır 511-532):
-  - Ürün veri kalitesi kontrolü ve profil gücü → Kapsam B.1, B.2
-  - Depo DocType ve satıcı bağlantısı → Kapsam B.3, B.4
-  - Minimum satış miktarı, miktar adımı → Kapsam B.7, B.8
-  - Miktara bağlı indirim → Kapsam B.9
-  - Fiyat listesi entegrasyonu → Kapsam B.5
-  - Birimler (koli/kutu/adet) → Kapsam B.6
-  - Ürün özelleştirme ve otomatik SKU Generator → Kapsam C
+- Section #36 SKU (satır 511-532):
+  - Ürün veri kalitesi kontrolü ve profil gücü
+  - Depo DocType ve satıcı bağlantısı
+  - Minimum satış miktarı, miktar adımı
+  - Miktara bağlı indirim
+  - Fiyat listesi entegrasyonu
+  - Birimler (koli/kutu/adet)
+  - Ürün özelleştirme ve otomatik SKU Generator
 
-- **Ek notlar:**
-  - Satır 703/842: Child table hesaplamaları düzeltilmeli → Kapsam D
-  - Satır 832: Manuel JSON'lar düzenlenecek → Kapsam E.3
-  - Satır 796-802: Listing ve SKU = PIM entegrasyonu → Kapsam A, B genel
-
-> **Doğrulama Notu:** Bu referanslar BIG TRADE HUB.md ana backlog dosyasına işaret etmektedir.
-> Satır numaraları backlog'un 2026-01-30 tarihli versiyonuna göredir. Backlog güncellenirse
-> satır numaralarının yeniden kontrol edilmesi önerilir.
+- Ek notlar:
+  - Satır 703/842: Child table hesaplamaları düzeltilmeli
+  - Satır 832: Manuel JSON'lar düzenlenecek
+  - Satır 796-802: Listing ve SKU = PIM entegrasyonu
 
 ---
 
