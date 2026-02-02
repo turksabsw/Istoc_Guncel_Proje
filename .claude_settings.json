@@ -11,6 +11,7 @@
       "Edit(./**)",
       "Glob(./**)",
       "Grep(./**)",
+<<<<<<< Updated upstream
       "Read(/home/ali/Masa\u00fcst\u00fc/\u0130sto\u00e7 G\u00fcncel Proje/Frappe_Mock_Data_Son/Frappe_Mock_Data/.auto-claude/worktrees/tasks/008-008-orders-cart-md/**)",
       "Write(/home/ali/Masa\u00fcst\u00fc/\u0130sto\u00e7 G\u00fcncel Proje/Frappe_Mock_Data_Son/Frappe_Mock_Data/.auto-claude/worktrees/tasks/008-008-orders-cart-md/**)",
       "Edit(/home/ali/Masa\u00fcst\u00fc/\u0130sto\u00e7 G\u00fcncel Proje/Frappe_Mock_Data_Son/Frappe_Mock_Data/.auto-claude/worktrees/tasks/008-008-orders-cart-md/**)",
@@ -24,6 +25,16 @@
       "Edit(/home/ali/Masa\u00fcst\u00fc/\u0130sto\u00e7 G\u00fcncel Proje/Frappe_Mock_Data_Son/Frappe_Mock_Data/.auto-claude/**)",
       "Glob(/home/ali/Masa\u00fcst\u00fc/\u0130sto\u00e7 G\u00fcncel Proje/Frappe_Mock_Data_Son/Frappe_Mock_Data/.auto-claude/**)",
       "Grep(/home/ali/Masa\u00fcst\u00fc/\u0130sto\u00e7 G\u00fcncel Proje/Frappe_Mock_Data_Son/Frappe_Mock_Data/.auto-claude/**)",
+=======
+      "Read(/home/ali/Masa\u00fcst\u00fc/\u0130sto\u00e7 G\u00fcncel Proje/Frappe_Mock_Data_Son/Frappe_Mock_Data/**)",
+      "Write(/home/ali/Masa\u00fcst\u00fc/\u0130sto\u00e7 G\u00fcncel Proje/Frappe_Mock_Data_Son/Frappe_Mock_Data/**)",
+      "Edit(/home/ali/Masa\u00fcst\u00fc/\u0130sto\u00e7 G\u00fcncel Proje/Frappe_Mock_Data_Son/Frappe_Mock_Data/**)",
+      "Glob(/home/ali/Masa\u00fcst\u00fc/\u0130sto\u00e7 G\u00fcncel Proje/Frappe_Mock_Data_Son/Frappe_Mock_Data/**)",
+      "Grep(/home/ali/Masa\u00fcst\u00fc/\u0130sto\u00e7 G\u00fcncel Proje/Frappe_Mock_Data_Son/Frappe_Mock_Data/**)",
+      "Read(/home/ali/Masa\u00fcst\u00fc/\u0130sto\u00e7 G\u00fcncel Proje/Frappe_Mock_Data_Son/Frappe_Mock_Data/.auto-claude/specs/010-015-contracts-compliance-md/**)",
+      "Write(/home/ali/Masa\u00fcst\u00fc/\u0130sto\u00e7 G\u00fcncel Proje/Frappe_Mock_Data_Son/Frappe_Mock_Data/.auto-claude/specs/010-015-contracts-compliance-md/**)",
+      "Edit(/home/ali/Masa\u00fcst\u00fc/\u0130sto\u00e7 G\u00fcncel Proje/Frappe_Mock_Data_Son/Frappe_Mock_Data/.auto-claude/specs/010-015-contracts-compliance-md/**)",
+>>>>>>> Stashed changes
       "Bash(*)",
       "WebFetch(*)",
       "WebSearch(*)",

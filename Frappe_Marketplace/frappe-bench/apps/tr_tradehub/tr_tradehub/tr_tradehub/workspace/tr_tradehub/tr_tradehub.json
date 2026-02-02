@@ -419,65 +419,6 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "RFQ",
-   "link_count": 0,
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Card Break"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "RFQ",
-   "link_count": 0,
-   "link_to": "RFQ",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "RFQ Quote",
-   "link_count": 0,
-   "link_to": "RFQ Quote",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "RFQ Quote Revision",
-   "link_count": 0,
-   "link_to": "RFQ Quote Revision",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "RFQ Message",
-   "link_count": 0,
-   "link_to": "RFQ Message",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "RFQ Message Thread",
-   "link_count": 0,
-   "link_to": "RFQ Message Thread",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
    "label": "Group Buy",
    "link_count": 0,
    "link_type": "DocType",
@@ -553,9 +494,88 @@
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "RFQ NDA Link",
+   "link_count": 0,
+   "link_to": "RFQ NDA Link",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "RFQ",
+   "link_count": 5,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "RFQ NDA Link",
+   "link_count": 0,
+   "link_to": "RFQ NDA Link",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "RFQ",
+   "link_count": 0,
+   "link_to": "RFQ",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "RFQ Quote",
+   "link_count": 0,
+   "link_to": "RFQ Quote",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "RFQ Quote Revision",
+   "link_count": 0,
+   "link_to": "RFQ Quote Revision",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "RFQ Message",
+   "link_count": 0,
+   "link_to": "RFQ Message",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "RFQ Message Thread",
+   "link_count": 0,
+   "link_to": "RFQ Message Thread",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
   }
  ],
- "modified": "2026-01-26 15:13:13.063271",
+ "modified": "2026-01-29 16:31:07.695599",
  "modified_by": "Administrator",
  "module": "TR TradeHub",
  "name": "TR Tradehub",

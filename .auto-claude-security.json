@@ -188,7 +188,12 @@
     "shell_scripts": []
   },
   "project_dir": "/home/ali/Masa\u00fcst\u00fc/\u0130sto\u00e7 G\u00fcncel Proje/Frappe_Mock_Data_Son/Frappe_Mock_Data",
+<<<<<<< Updated upstream
   "created_at": "2026-01-31T15:53:47.173531",
   "project_hash": "714114299659be17e1c3a85f4a4a68b8",
   "inherited_from": "/home/ali/Masa\u00fcst\u00fc/\u0130sto\u00e7 G\u00fcncel Proje/Frappe_Mock_Data_Son/Frappe_Mock_Data"
+=======
+  "created_at": "2026-02-01T15:27:05.566488",
+  "project_hash": "caebae9cecea65f53f150fc8b07911cc"
+>>>>>>> Stashed changes
 }

@@ -1,4 +1,0 @@
-{
-  "task_description": "Ekteki JSON dosyasını (frappe_b2b2b.json) @frappe_b2b2b.json  referans alarak TurkAlibaba/TR-TradeHub platformunu Frappe Framework üzerinde geliştir.\n\nTemel Kural: Mümkün olan her yerde mevcut Frappe ekosistem uygulamalarını (ERPNext, Frappe CRM, Frappe HR, Frappe Helpdesk, Frappe Insights, Frappe Builder, Lending, Print Designer vb.) kullan ve bunlara tam entegre ol. görselleştirme, raporlama, grafikler ve ux akışı odaklı panel ekranları hazırla. Sıfırdan yazmak yerine bu app'leri extend et, customize et veya DocType'larını miras al.\n\nJSON'daki tüm feature cluster'ları ve özellikleri bu yaklaşımla implemente et.\n\n@frappe_b2b2b.json",
-  "workflow_type": "feature"
-}
