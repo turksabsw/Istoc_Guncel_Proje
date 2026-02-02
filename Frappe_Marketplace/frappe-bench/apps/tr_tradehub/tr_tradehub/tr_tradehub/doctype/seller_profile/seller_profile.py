@@ -46,9 +46,20 @@ class SellerProfile(Document):
         if not self.badges:
             self.badges = "[]"
 
+    def before_validate(self):
+        """
+        Auto-fill fields before validation runs.
+
+        IMPORTANT: Use before_validate for auto-fill, NOT before_save.
+        before_save runs AFTER validate(), so mandatory field check would fail first.
+        Hook execution order: before_validate → validate → before_save → save
+        """
+        self.auto_fill_tenant_from_organization()
+
     def validate(self):
         """Validate seller profile data before saving."""
         self.validate_user()
+        self.validate_tenant_organization_consistency()
         self.validate_tax_id()
         self.validate_iban()
         self.validate_mersis_number()
@@ -86,6 +97,39 @@ class SellerProfile(Document):
                 self.tenant = tenant
         except ImportError:
             pass
+
+    def auto_fill_tenant_from_organization(self):
+        """
+        Auto-fill tenant from organization if not set.
+
+        When a seller selects an organization, the tenant should be automatically
+        populated from the organization's tenant. This ensures consistency and
+        reduces data entry errors.
+        """
+        if self.organization and not self.tenant:
+            org_tenant = frappe.db.get_value("Organization", self.organization, "tenant")
+            if org_tenant:
+                self.tenant = org_tenant
+
+    def validate_tenant_organization_consistency(self):
+        """
+        Ensure tenant matches organization's tenant.
+
+        This validation prevents data inconsistency where a seller profile
+        could be linked to an organization from a different tenant. Such
+        inconsistency would break tenant isolation and data security.
+
+        Raises:
+            frappe.ValidationError: If the selected organization belongs to
+            a different tenant than the one selected on the seller profile.
+        """
+        if self.organization:
+            org_tenant = frappe.db.get_value("Organization", self.organization, "tenant")
+            if org_tenant and self.tenant != org_tenant:
+                frappe.throw(
+                    _("Selected Organization does not belong to the selected Tenant. "
+                      "Please select an Organization from the same Tenant or change the Tenant.")
+                )
 
     def validate_user(self):
         """Validate user link and ensure user is not already a seller."""

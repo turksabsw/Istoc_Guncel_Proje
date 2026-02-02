@@ -40,6 +40,11 @@ class Tenant(Document):
         """Actions to perform after tenant is updated."""
         self.clear_tenant_cache()
 
+    def after_insert(self):
+        """Actions to perform after tenant is inserted."""
+        # Create User Permission for the tenant creator for data isolation
+        self.create_user_permission_for_creator()
+
     def on_trash(self):
         """Prevent deletion of tenant with active sellers or orders."""
         self.check_linked_documents()
@@ -98,6 +103,41 @@ class Tenant(Document):
         """Clear cached tenant data."""
         cache_key = f"tenant:{self.name}"
         frappe.cache().delete_value(cache_key)
+
+    def create_user_permission_for_creator(self):
+        """
+        Create User Permission for tenant creator to enable data isolation.
+
+        This ensures that the user who created the tenant can only access data
+        belonging to this tenant by creating a User Permission linking the user
+        to this tenant. This is the foundation for multi-tenant data isolation.
+        """
+        if not self.created_by or self.created_by == "Administrator":
+            return
+
+        # Check if User Permission already exists
+        if frappe.db.exists("User Permission", {
+            "user": self.created_by,
+            "allow": "Tenant",
+            "for_value": self.name
+        }):
+            return
+
+        try:
+            user_permission = frappe.get_doc({
+                "doctype": "User Permission",
+                "user": self.created_by,
+                "allow": "Tenant",
+                "for_value": self.name,
+                "apply_to_all_doctypes": 1,
+                "is_default": 1
+            })
+            user_permission.insert(ignore_permissions=True)
+        except Exception as e:
+            frappe.log_error(
+                message=str(e),
+                title=_("Failed to create User Permission for Tenant {0}").format(self.name)
+            )
 
     def is_active(self):
         """Check if tenant subscription is active."""
