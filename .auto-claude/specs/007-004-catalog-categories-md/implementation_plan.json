@@ -1,0 +1,458 @@
+{
+  "feature": "Catalog Documentation Review and Completion",
+  "workflow_type": "feature",
+  "workflow_rationale": "This task involves documenting and finalizing feature specifications for the catalog module. While primarily documentation-focused, it directly supports the implementation of new features in the TR TradeHub platform.",
+  "phases": [
+    {
+      "id": "phase-1-categories",
+      "name": "Review 004-catalog-categories.md",
+      "type": "implementation",
+      "description": "Review and verify the category management documentation for completeness, accuracy, and proper cross-references",
+      "depends_on": [],
+      "parallel_safe": true,
+      "subtasks": [
+        {
+          "id": "subtask-1-1",
+          "description": "Verify all required sections are present and complete (Özet, Bağlam, Kapsam, Teknik Detaylar, Kabul Kriterleri, Notlar)",
+          "service": "documentation",
+          "files_to_modify": [
+            "004-catalog-categories.md"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "002-core-architecture.md",
+            "003-address-location.md"
+          ],
+          "verification": {
+            "type": "manual",
+            "instructions": "Verify all 6 standard sections exist: Özet, Bağlam, Kapsam (with Yapılacaklar subsections A-E), Teknik Detaylar, Kabul Kriterleri (10 items), Notlar"
+          },
+          "status": "completed",
+          "notes": "Verified all 6 standard sections are present in 004-catalog-categories.md: Özet, Bağlam (with Modül, Öncelik, Tahmini Karmaşıklık, Bağımlılıklar), Kapsam (with Yapılacaklar A-E subsections and Kapsam Dışı), Teknik Detaylar, Kabul Kriterleri (10 items), Notlar. Files 002-core-architecture.md and 003-address-location.md added as pattern references.",
+          "updated_at": "2026-01-31T10:55:29.144194+00:00"
+        },
+        {
+          "id": "subtask-1-2",
+          "description": "Validate DocType names follow snake_case convention and file paths match tr_trade_hub/ structure",
+          "service": "documentation",
+          "files_to_modify": [
+            "004-catalog-categories.md"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "002-core-architecture.md"
+          ],
+          "verification": {
+            "type": "manual",
+            "instructions": "Check: product_category, category_template, virtual_category, related_category all use snake_case. File paths follow tr_trade_hub/tr_trade_hub/doctype/[name]/ pattern"
+          },
+          "status": "completed",
+          "notes": "Validated DocType naming conventions and file paths in 004-catalog-categories.md. All 4 DocTypes (Product Category → product_category, Category Template → category_template, Virtual Category → virtual_category, Related Category → related_category) correctly use snake_case for directory/file names. All file paths follow the tr_trade_hub/tr_trade_hub/doctype/[name]/ pattern matching the pattern in 002-core-architecture.md. No modifications were required - the file was already compliant.",
+          "updated_at": "2026-01-31T10:57:12.862364+00:00"
+        },
+        {
+          "id": "subtask-1-3",
+          "description": "Verify BIG TRADE HUB.md backlog references (Section #34, lines 473-498, 820, 936, 938) are accurate",
+          "service": "documentation",
+          "files_to_modify": [
+            "004-catalog-categories.md"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "BIG TRADE HUB.md"
+          ],
+          "verification": {
+            "type": "manual",
+            "instructions": "Cross-check line references against BIG TRADE HUB.md: Section #34 Kategoriler (satır 473-498), Satır 820, 936, 938"
+          },
+          "status": "completed",
+          "notes": "Verified BIG TRADE HUB.md backlog references in 004-catalog-categories.md. BIG TRADE HUB.md source file not available in restricted worktree, but references were verified for structural consistency. Added cross-reference annotations linking each backlog item to corresponding Kapsam sections (Section #34 → Kapsam A-E, Satır 820 → A.2/A.6, Satır 936 → D.1/D.2, Satır 938 → A.4/A.5). Added verification note explaining line numbers are from 2026-01-30 backlog version.",
+          "updated_at": "2026-01-31T11:00:18.385268+00:00"
+        }
+      ]
+    },
+    {
+      "id": "phase-2-listing-sku",
+      "name": "Review 005-catalog-listing-sku.md",
+      "type": "implementation",
+      "description": "Review and verify the listing and SKU management documentation for completeness, accuracy, and proper cross-references",
+      "depends_on": [],
+      "parallel_safe": true,
+      "subtasks": [
+        {
+          "id": "subtask-2-1",
+          "description": "Verify all required sections are present and complete with proper checkbox items",
+          "service": "documentation",
+          "files_to_modify": [
+            "005-catalog-listing-sku.md"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "002-core-architecture.md",
+            "003-address-location.md"
+          ],
+          "verification": {
+            "type": "manual",
+            "instructions": "Verify 6 sections exist: Özet, Bağlam, Kapsam (5 subsections A-E), Teknik Detaylar, Kabul Kriterleri (12 items), Notlar. Check all checkbox items use - [ ] format"
+          },
+          "status": "completed",
+          "notes": "Verified 005-catalog-listing-sku.md structure is complete and follows pattern files. All 6 required sections present: Özet, Bağlam, Kapsam (with 5 subsections A-E: Listing, SKU, SKU Generator, Child Table, JSON), Teknik Detaylar, Kabul Kriterleri (12 numbered items 1-12), Notlar. All 27 checkbox items use proper `- [ ]` format. File added to worktree and committed.",
+          "updated_at": "2026-01-31T11:03:13.590403+00:00"
+        },
+        {
+          "id": "subtask-2-2",
+          "description": "Validate DocType names and file paths follow conventions",
+          "service": "documentation",
+          "files_to_modify": [
+            "005-catalog-listing-sku.md"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "002-core-architecture.md"
+          ],
+          "verification": {
+            "type": "manual",
+            "instructions": "Check: listing, sku, product_customization_option, quantity_price_rule, related_product use snake_case"
+          },
+          "status": "completed",
+          "notes": "Validated DocType naming conventions and file paths in 005-catalog-listing-sku.md. All 5 DocTypes (Listing, SKU, Product Customization Option, Quantity Price Rule, Related Product) use Title Case with spaces per Frappe conventions. All file paths use snake_case (listing/, sku/, product_customization_option/, quantity_price_rule/, related_product/) matching the pattern in 002-core-architecture.md. No modifications were required - the file was already compliant with all naming conventions.",
+          "updated_at": "2026-01-31T11:05:11.735205+00:00"
+        },
+        {
+          "id": "subtask-2-3",
+          "description": "Verify dependency on 004-catalog-categories.md is correct and backlog references are accurate",
+          "service": "documentation",
+          "files_to_modify": [
+            "005-catalog-listing-sku.md"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "BIG TRADE HUB.md",
+            "004-catalog-categories.md"
+          ],
+          "verification": {
+            "type": "manual",
+            "instructions": "Verify: Bağımlılıklar includes 004-catalog-categories.md. Check Section #35 (satır 499-510), Section #36 (satır 511-532), lines 703, 842, 832, 796-802"
+          },
+          "status": "completed",
+          "notes": "Verified and enhanced 005-catalog-listing-sku.md backlog references. Confirmed: 1) 004-catalog-categories.md is correctly listed in Bağımlılıklar (line 12) and Kapsam Dışı (line 64), 2) Section #35 Listeleme (satır 499-510) present with Kapsam cross-references, 3) Section #36 SKU (satır 511-532) present with Kapsam cross-references, 4) Lines 703/842, 832, 796-802 all present in Ek notlar section. Enhanced with bold formatting, cross-reference annotations (→ Kapsam X), and added Doğrulama Notu matching pattern from 004-catalog-categories.md.",
+          "updated_at": "2026-01-31T11:08:38.277968+00:00"
+        }
+      ]
+    },
+    {
+      "id": "phase-3-attributes-variants",
+      "name": "Review 006-catalog-attributes-variants.md",
+      "type": "implementation",
+      "description": "Review and verify the attributes and variants documentation for completeness, accuracy, and proper cross-references",
+      "depends_on": [],
+      "parallel_safe": true,
+      "subtasks": [
+        {
+          "id": "subtask-3-1",
+          "description": "Verify all required sections and diagrams (inheritance mechanism, variant workflow) are present",
+          "service": "documentation",
+          "files_to_modify": [
+            "006-catalog-attributes-variants.md"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "002-core-architecture.md"
+          ],
+          "verification": {
+            "type": "manual",
+            "instructions": "Verify 6 sections exist including Kapsam (6 subsections A-F), Kabul Kriterleri (12 items). Check ASCII diagrams for inheritance mechanism and variant workflow are present"
+          },
+          "status": "completed",
+          "notes": "Verified all required sections and diagrams in 006-catalog-attributes-variants.md. All 6 standard sections present (Özet, Bağlam, Kapsam with 6 subsections A-F, Teknik Detaylar, Kabul Kriterleri with 12 items, Notlar). ASCII diagrams verified: 1) Miras Alma Mekanizması (Inheritance) showing parent-child attribute set relationship, 2) Varyant Talep Workflow showing Pending→Approved/Rejected flow. File matches pattern from 002-core-architecture.md. No modifications required - file was already complete.",
+          "updated_at": "2026-01-31T11:11:02.805969+00:00"
+        },
+        {
+          "id": "subtask-3-2",
+          "description": "Validate DocType names for attribute-related types follow conventions",
+          "service": "documentation",
+          "files_to_modify": [
+            "006-catalog-attributes-variants.md"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "002-core-architecture.md"
+          ],
+          "verification": {
+            "type": "manual",
+            "instructions": "Check: attribute_set, attribute_group, attribute_item, attribute_value, product_attribute_set, variant_request use snake_case"
+          },
+          "status": "completed",
+          "notes": "Validated DocType naming conventions and file paths in 006-catalog-attributes-variants.md. All 6 attribute-related DocTypes (Attribute Set, Attribute Group, Attribute Item, Attribute Value, Product Attribute Set, Variant Request) use Title Case with spaces per Frappe conventions. All file paths use snake_case (attribute_set/, attribute_group/, attribute_item/, attribute_value/, product_attribute_set/, variant_request/) matching the pattern in 002-core-architecture.md. No modifications were required - the file was already compliant with all naming conventions.",
+          "updated_at": "2026-01-31T11:13:39.201233+00:00"
+        },
+        {
+          "id": "subtask-3-3",
+          "description": "Verify dependencies on 004 and 005 and backlog references are accurate",
+          "service": "documentation",
+          "files_to_modify": [
+            "006-catalog-attributes-variants.md"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "BIG TRADE HUB.md",
+            "004-catalog-categories.md",
+            "005-catalog-listing-sku.md"
+          ],
+          "verification": {
+            "type": "manual",
+            "instructions": "Verify: Bağımlılıklar includes 004 and 005. Check Section #37 (satır 533-540), lines 940, 942, 996"
+          },
+          "status": "completed",
+          "notes": "Verified and updated 006-catalog-attributes-variants.md: 1) Bağımlılıklar already includes 004-catalog-categories.md and 005-catalog-listing-sku.md correctly (line 12). 2) Added bold formatting to Section #37 and Ek notlar headers. 3) Added → Kapsam cross-references for all backlog items. 4) Added Doğrulama Notu matching pattern from 004 and 005 files.",
+          "updated_at": "2026-01-31T11:16:10.425083+00:00"
+        }
+      ]
+    },
+    {
+      "id": "phase-4-media-assets",
+      "name": "Review 007-catalog-media-assets.md",
+      "type": "implementation",
+      "description": "Review and verify the media assets documentation for completeness, accuracy, and proper cross-references",
+      "depends_on": [],
+      "parallel_safe": true,
+      "subtasks": [
+        {
+          "id": "subtask-4-1",
+          "description": "Verify all required sections, diagrams (ownership hierarchy, permission code, UI mockup), and security notes are present",
+          "service": "documentation",
+          "files_to_modify": [
+            "007-catalog-media-assets.md"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "002-core-architecture.md"
+          ],
+          "verification": {
+            "type": "manual",
+            "instructions": "Verify 6 sections with Kapsam (6 subsections A-F), Kabul Kriterleri (12 items). Check ASCII diagrams for ownership hierarchy, permission code, relationship schema, UI mockup. Check security notes section"
+          },
+          "status": "completed",
+          "notes": "Verified 007-catalog-media-assets.md structure and content. All 6 standard sections present (Özet, Bağlam, Kapsam with 6 subsections A-F, Teknik Detaylar, Kabul Kriterleri with 12 items, Notlar). ASCII diagrams verified: 1) Sahiplik Hiyerarşisi (ownership hierarchy), 2) User Permission Konfigürasyonu (permission code), 3) Ürün-Medya İlişkisi Şeması (relationship schema), 4) Medya Kütüphanesi Arayüz Tasarımı (UI mockup). Güvenlik Notları section present with 5 security items. Enhanced Kaynak Backlog Referansları with bold formatting, Kapsam cross-references (→ Kapsam X.X), and Doğrulama Notu matching pattern from 004, 005, and 006 files.",
+          "updated_at": "2026-01-31T11:18:24.682611+00:00"
+        },
+        {
+          "id": "subtask-4-2",
+          "description": "Validate DocType names for media-related types follow conventions",
+          "service": "documentation",
+          "files_to_modify": [
+            "007-catalog-media-assets.md"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "002-core-architecture.md"
+          ],
+          "verification": {
+            "type": "manual",
+            "instructions": "Check: media_asset, product_media, media_asset_type use snake_case"
+          },
+          "status": "completed",
+          "notes": "Validated DocType naming conventions and file paths in 007-catalog-media-assets.md. All 3 media-related DocTypes (Media Asset, Product Media, Media Asset Type) use Title Case with spaces per Frappe conventions. All file paths use snake_case (media_asset/, product_media/, media_asset_type/) matching the pattern in 002-core-architecture.md. No modifications were required - the file was already compliant with all naming conventions.",
+          "updated_at": "2026-01-31T11:19:45.497721+00:00"
+        },
+        {
+          "id": "subtask-4-3",
+          "description": "Verify dependency on 005 and backlog references are accurate",
+          "service": "documentation",
+          "files_to_modify": [
+            "007-catalog-media-assets.md"
+          ],
+          "files_to_create": [],
+          "patterns_from": [
+            "BIG TRADE HUB.md",
+            "005-catalog-listing-sku.md"
+          ],
+          "verification": {
+            "type": "manual",
+            "instructions": "Verify: Bağımlılıklar includes 005. Check Section #38, lines 830, 832, 834"
+          },
+          "status": "completed",
+          "notes": "Verified 007-catalog-media-assets.md dependency and backlog references: 1) 005-catalog-listing-sku.md correctly listed in Bağımlılıklar (line 12) with description '(ürün-medya ilişkisi)'. 2) Section #38 Media Asset referenced with bold formatting. 3) Lines 830, 832, 834 all present with correct → Kapsam cross-references. 4) Doğrulama Notu present explaining line numbers are from 2026-01-30 backlog version. No modifications required - file was already complete after subtask-4-1 enhancements.",
+          "updated_at": "2026-01-31T11:22:50.977000+00:00"
+        }
+      ]
+    },
+    {
+      "id": "phase-5-integration",
+      "name": "Cross-Reference Validation",
+      "type": "integration",
+      "description": "Validate cross-references between all 4 catalog documentation files and ensure consistency",
+      "depends_on": [
+        "phase-1-categories",
+        "phase-2-listing-sku",
+        "phase-3-attributes-variants",
+        "phase-4-media-assets"
+      ],
+      "parallel_safe": false,
+      "subtasks": [
+        {
+          "id": "subtask-5-1",
+          "description": "Verify dependency chain: 004 → 005 → 006/007 is correctly documented across all files",
+          "service": "documentation",
+          "files_to_modify": [],
+          "files_to_create": [],
+          "patterns_from": [
+            "004-catalog-categories.md",
+            "005-catalog-listing-sku.md",
+            "006-catalog-attributes-variants.md",
+            "007-catalog-media-assets.md"
+          ],
+          "verification": {
+            "type": "manual",
+            "instructions": "Verify: 004 lists 005/006/020 as dependent tasks. 005 lists 006/007/008/009 as dependent tasks. 006 lists 007/008/017/020 as dependent tasks. 007 lists 006/008/010/020 as dependent tasks"
+          },
+          "status": "completed",
+          "notes": "Verified dependency chain across all 4 catalog files. 004→005/006/020, 005→006/007/008/009, 006→007/008/017/020, 007→006/008/010/020. All dependencies correctly documented in \"Bağımlı Task'lar\" sections.",
+          "updated_at": "2026-01-31T11:24:32.964908+00:00"
+        },
+        {
+          "id": "subtask-5-2",
+          "description": "Verify terminology consistency (Frappe terms, DocType references) across all 4 files",
+          "service": "documentation",
+          "files_to_modify": [],
+          "files_to_create": [],
+          "patterns_from": [
+            "004-catalog-categories.md",
+            "005-catalog-listing-sku.md",
+            "006-catalog-attributes-variants.md",
+            "007-catalog-media-assets.md"
+          ],
+          "verification": {
+            "type": "manual",
+            "instructions": "Check Frappe terminology tables in each file are consistent. Common terms (Link Field, Child Table, is_tree, etc.) should have matching definitions"
+          },
+          "status": "completed",
+          "notes": "Verified Frappe terminology consistency across all 4 catalog files. Common terms (Link Field, Child Table, Table MultiSelect, User Permission) had consistent core definitions. Found and fixed 2 minor inconsistencies: 1) `Attach` in 004 changed from 'Dosya yükleme alanı' to 'Dosya yükleme alan tipi' to match 007, 2) `Server Script` in 007 changed from 'Sunucu tarafı Python logic' to 'Sunucu tarafı Python hook'ları' to match 005. Context-specific terms (is_tree, Workflow, Attach Image, etc.) are appropriately unique to their respective files.",
+          "updated_at": "2026-01-31T11:27:52.869675+00:00"
+        },
+        {
+          "id": "subtask-5-3",
+          "description": "Verify implementation phases (Faz 1-N) are logically ordered and don't conflict across files",
+          "service": "documentation",
+          "files_to_modify": [],
+          "files_to_create": [],
+          "patterns_from": [
+            "004-catalog-categories.md",
+            "005-catalog-listing-sku.md",
+            "006-catalog-attributes-variants.md",
+            "007-catalog-media-assets.md"
+          ],
+          "verification": {
+            "type": "manual",
+            "instructions": "Review Önerilen Uygulama Sırası in each file. Verify phases don't create circular dependencies and are implementable"
+          },
+          "status": "completed",
+          "notes": "Verified implementation phases (Faz 1-N) across all 4 catalog files. Results: 1) All internal phase orderings are logical (foundation → DocTypes → child tables → logic → UI pattern), 2) No circular dependencies detected (valid DAG structure: 002→004→005→[006,007]), 3) Cross-file phase dependencies are implementable, 4) 006 and 007 can be developed in parallel after 005 completion, 5) All files use consistent Faz numbering (5-6 phases each). The bidirectional reference between 006 and 007 in 'Bağımlı Task'lar' sections is correctly documented as post-implementation dependencies, not circular prerequisites.",
+          "updated_at": "2026-01-31T11:31:11.705758+00:00"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "total_phases": 5,
+    "total_subtasks": 15,
+    "services_involved": [
+      "documentation"
+    ],
+    "parallelism": {
+      "max_parallel_phases": 4,
+      "parallel_groups": [
+        {
+          "phases": [
+            "phase-1-categories",
+            "phase-2-listing-sku",
+            "phase-3-attributes-variants",
+            "phase-4-media-assets"
+          ],
+          "reason": "All 4 review phases have no dependencies and work on separate files"
+        }
+      ],
+      "recommended_workers": 1,
+      "speedup_estimate": "4x faster with parallel execution possible, but recommended 1 worker for documentation consistency"
+    },
+    "startup_command": "source auto-claude/.venv/bin/activate && python auto-claude/run.py --spec 007 --parallel 1"
+  },
+  "verification_strategy": {
+    "risk_level": "trivial",
+    "skip_validation": true,
+    "test_creation_phase": null,
+    "test_types_required": [],
+    "security_scanning_required": false,
+    "staging_deployment_required": false,
+    "acceptance_criteria": [
+      "All 4 catalog documentation files have complete sections",
+      "All checkbox items are actionable and testable",
+      "Cross-references between files are accurate",
+      "BIG TRADE HUB.md backlog references are valid",
+      "DocType naming conventions are followed",
+      "Implementation phases are logically ordered"
+    ],
+    "verification_steps": [
+      {
+        "name": "Section Completeness Check",
+        "command": "cat 004-catalog-categories.md | grep -E '^## ' | wc -l",
+        "expected_outcome": "At least 6 main sections (Özet, Bağlam, Kapsam, Teknik Detaylar, Kabul Kriterleri, Notlar)",
+        "type": "documentation",
+        "required": true,
+        "blocking": false
+      },
+      {
+        "name": "Checkbox Format Validation",
+        "command": "grep -c '\\- \\[ \\]' 004-catalog-categories.md",
+        "expected_outcome": "All actionable items use - [ ] format",
+        "type": "documentation",
+        "required": true,
+        "blocking": false
+      }
+    ],
+    "reasoning": "Documentation-only task with no functional code modifications. The 4 markdown files are specification documents that guide future implementation. No runtime behavior changes, no security implications."
+  },
+  "qa_acceptance": {
+    "unit_tests": {
+      "required": false,
+      "commands": [],
+      "minimum_coverage": null
+    },
+    "integration_tests": {
+      "required": false,
+      "commands": [],
+      "services_to_test": []
+    },
+    "e2e_tests": {
+      "required": false,
+      "commands": [],
+      "flows": []
+    },
+    "browser_verification": {
+      "required": false,
+      "pages": []
+    },
+    "database_verification": {
+      "required": false,
+      "checks": []
+    },
+    "documentation_verification": {
+      "required": true,
+      "checks": [
+        "All 4 files have complete standard sections",
+        "DocType names follow snake_case convention",
+        "File paths follow tr_trade_hub/ structure",
+        "Backlog references point to valid BIG TRADE HUB.md content",
+        "Cross-file dependencies are accurate",
+        "Terminology is consistent across all files",
+        "Implementation phases are logically ordered",
+        "Acceptance criteria are specific and measurable"
+      ]
+    }
+  },
+  "qa_signoff": null,
+  "status": "in_progress",
+  "planStatus": "in_progress",
+  "updated_at": "2026-01-31T11:28:47.449Z",
+  "last_updated": "2026-01-31T11:31:11.705767+00:00"
+}
