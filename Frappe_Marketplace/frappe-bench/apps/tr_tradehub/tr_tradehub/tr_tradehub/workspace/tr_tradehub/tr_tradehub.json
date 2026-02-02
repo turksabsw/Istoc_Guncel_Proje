@@ -1,6 +1,6 @@
 {
  "charts": [],
- "content": "[{\"id\":\"card-break-32\",\"type\":\"card\",\"data\":{\"card_name\":\"Group Buy\",\"col\":4}},{\"id\":\"card-break-13\",\"type\":\"card\",\"data\":{\"card_name\":\"Catalog\",\"col\":4}},{\"id\":\"card-break-0\",\"type\":\"card\",\"data\":{\"card_name\":\"Sellers\",\"col\":4}},{\"id\":\"card-break-40\",\"type\":\"card\",\"data\":{\"card_name\":\"Finance\",\"col\":4}},{\"id\":\"card-break-26\",\"type\":\"card\",\"data\":{\"card_name\":\"RFQ\",\"col\":4}},{\"id\":\"card-break-21\",\"type\":\"card\",\"data\":{\"card_name\":\"Orders\",\"col\":4}},{\"id\":\"card-break-47\",\"type\":\"card\",\"data\":{\"card_name\":\"Settings\",\"col\":4}},{\"id\":\"card-break-36\",\"type\":\"card\",\"data\":{\"card_name\":\"Shipping\",\"col\":4}},{\"id\":\"card-break-11\",\"type\":\"card\",\"data\":{\"card_name\":\"Buyers\",\"col\":4}}]",
+ "content": "[{\"id\":\"card-break-addr\",\"type\":\"card\",\"data\":{\"card_name\":\"Address & Location\",\"col\":4}},{\"id\":\"card-break-32\",\"type\":\"card\",\"data\":{\"card_name\":\"Group Buy\",\"col\":4}},{\"id\":\"card-break-13\",\"type\":\"card\",\"data\":{\"card_name\":\"Catalog\",\"col\":4}},{\"id\":\"card-break-0\",\"type\":\"card\",\"data\":{\"card_name\":\"Sellers\",\"col\":4}},{\"id\":\"card-break-40\",\"type\":\"card\",\"data\":{\"card_name\":\"Finance\",\"col\":4}},{\"id\":\"card-break-26\",\"type\":\"card\",\"data\":{\"card_name\":\"RFQ\",\"col\":4}},{\"id\":\"card-break-21\",\"type\":\"card\",\"data\":{\"card_name\":\"Orders\",\"col\":4}},{\"id\":\"card-break-47\",\"type\":\"card\",\"data\":{\"card_name\":\"Settings\",\"col\":4}},{\"id\":\"card-break-36\",\"type\":\"card\",\"data\":{\"card_name\":\"Shipping\",\"col\":4}},{\"id\":\"card-break-11\",\"type\":\"card\",\"data\":{\"card_name\":\"Buyers\",\"col\":4}}]",
  "creation": "2026-01-23 15:28:46.544542",
  "custom_blocks": [],
  "docstatus": 0,
@@ -13,6 +13,65 @@
  "is_hidden": 0,
  "label": "TR Tradehub",
  "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Address & Location",
+   "link_count": 0,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "City",
+   "link_count": 0,
+   "link_to": "City",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "District",
+   "link_count": 0,
+   "link_to": "District",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Neighborhood",
+   "link_count": 0,
+   "link_to": "Neighborhood",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Commercial Region",
+   "link_count": 0,
+   "link_to": "Commercial Region",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Phone Code",
+   "link_count": 0,
+   "link_to": "Phone Code",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
   {
    "hidden": 0,
    "is_query_report": 0,
@@ -419,8 +478,77 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Group Buy",
+   "label": "RFQ",
+   "link_count": 5,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "RFQ NDA Link",
    "link_count": 0,
+   "link_to": "RFQ NDA Link",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "RFQ",
+   "link_count": 0,
+   "link_to": "RFQ",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "RFQ Quote",
+   "link_count": 0,
+   "link_to": "RFQ Quote",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "RFQ Quote Revision",
+   "link_count": 0,
+   "link_to": "RFQ Quote Revision",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "RFQ Message",
+   "link_count": 0,
+   "link_to": "RFQ Message",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "RFQ Message Thread",
+   "link_count": 0,
+   "link_to": "RFQ Message Thread",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Group Buy",
+   "link_count": 7,
    "link_type": "DocType",
    "onboard": 0,
    "type": "Card Break"
@@ -494,88 +622,9 @@
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "RFQ NDA Link",
-   "link_count": 0,
-   "link_to": "RFQ NDA Link",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "RFQ",
-   "link_count": 5,
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Card Break"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "RFQ NDA Link",
-   "link_count": 0,
-   "link_to": "RFQ NDA Link",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "RFQ",
-   "link_count": 0,
-   "link_to": "RFQ",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "RFQ Quote",
-   "link_count": 0,
-   "link_to": "RFQ Quote",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "RFQ Quote Revision",
-   "link_count": 0,
-   "link_to": "RFQ Quote Revision",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "RFQ Message",
-   "link_count": 0,
-   "link_to": "RFQ Message",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "RFQ Message Thread",
-   "link_count": 0,
-   "link_to": "RFQ Message Thread",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
   }
  ],
- "modified": "2026-01-29 16:31:07.695599",
+ "modified": "2026-02-02 14:14:30.275496",
  "modified_by": "Administrator",
  "module": "TR TradeHub",
  "name": "TR Tradehub",
